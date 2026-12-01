@@ -19,6 +19,7 @@ export const orders = pgTable("orders", {
   payment: text({ enum: ["cod"] }).notNull().default("cod"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   stockTaken: boolean("stock_taken").notNull().default(false), // true while this order holds stock (false for orders placed before stock tracking, and after cancel)
+  idempotencyKey: text("idempotency_key").unique(), // one per checkout attempt; a retry with the same key returns the same order
 }, (t) => [
   index("orders_user_id_idx").on(t.userId), 
 ]);

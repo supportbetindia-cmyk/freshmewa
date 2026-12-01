@@ -1,5 +1,5 @@
 import "server-only";
-import { desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth/users";
 import type { OrderStatus } from "@/lib/orders";
 import { giveBack, skuOf, takeStock } from "./inventory";
@@ -16,6 +16,19 @@ export async function listOrders(status?: OrderStatus) {
     .orderBy(desc(orders.createdAt))
     .limit(200);
 }
+
+/** Full orders for printing, oldest first so the packing run goes in order. */
+export async function listOrdersToPrint(status?: OrderStatus) {
+  await requireAdmin();
+  return db
+    .select()
+    .from(orders)
+    .where(status ? eq(orders.status, status) : undefined)
+    .orderBy(asc(orders.createdAt))
+    .limit(200);
+}
+
+export type OrderRow = NonNullable<Awaited<ReturnType<typeof getOrder>>>;
 
 export async function getOrder(id: string) {
   await requireAdmin();
@@ -57,6 +70,17 @@ export async function listMyOrders() {
     .where(eq(orders.userId, user.id))
     .orderBy(desc(orders.createdAt))
     .limit(50);
+}
+
+/** One of the signed-in customer's own orders (for the confirmation page). Other customers' orders return nothing. */
+export async function getMyOrder(id: string) {
+  const user = await requireUser("/account");
+  const [row] = await db
+    .select()
+    .from(orders)
+    .where(and(eq(orders.id, id), eq(orders.userId, user.id)))
+    .limit(1);
+  return row;
 }
 
 export type MyOrder = Awaited<ReturnType<typeof listMyOrders>>[number];

@@ -21,7 +21,10 @@ export async function getStock() {
 /** Admin list: creates a row (at 0) for any product that doesn't have one yet. */
 export async function listStock() {
   await requireAdmin();
-  await db.insert(inventory).values(allSkus().map((sku) => ({ sku, quantity: 0 }))).onConflictDoNothing();
+  const have = await getStock();
+  const missing = allSkus().filter((sku) => !(sku in have));
+  if (missing.length === 0) return have; // normal case: one query, no write
+  await db.insert(inventory).values(missing.map((sku) => ({ sku, quantity: 0 }))).onConflictDoNothing();
   return getStock();
 }
 
@@ -36,20 +39,28 @@ export async function setStock(sku: string, quantity: number) {
 /** Takes the packs for every line, or none. Returns the sku that ran short, or null when all were taken. */
 export async function takeStock(lines: Line[]): Promise<string | null> {
   const taken: Line[] = [];
-  for (const line of lines) {
-    // Only decrements when enough is left, so two orders can't both take the last pack.
-    const [row] = await db
-      .update(inventory)
-      .set({ quantity: sql`${inventory.quantity} - ${line.qty}`, updatedAt: new Date() })
-      .where(and(eq(inventory.sku, line.sku), gte(inventory.quantity, line.qty)))
-      .returning({ sku: inventory.sku });
-    if (!row) {
-      await giveBack(taken);
-      return line.sku;
+  let short: string | null = null;
+  try {
+    for (const line of lines) {
+      // Only decrements when enough is left, so two orders can't both take the last pack.
+      const [row] = await db
+        .update(inventory)
+        .set({ quantity: sql`${inventory.quantity} - ${line.qty}`, updatedAt: new Date() })
+        .where(and(eq(inventory.sku, line.sku), gte(inventory.quantity, line.qty)))
+        .returning({ sku: inventory.sku });
+      if (!row) {
+        short = line.sku;
+        break;
+      }
+      taken.push(line);
     }
-    taken.push(line);
+  } catch (err) {
+    // A database error mid-way must not leave the lines already taken missing from stock.
+    await giveBack(taken);
+    throw err;
   }
-  return null;
+  if (short) await giveBack(taken);
+  return short;
 }
 
 export async function giveBack(lines: Line[]) {

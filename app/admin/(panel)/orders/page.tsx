@@ -13,11 +13,15 @@ export default async function Orders({ searchParams }: PageProps<"/admin/orders"
 
   return (
     <>
-      <h1 className="font-poster text-4xl text-forest">Orders</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-poster text-4xl text-forest">Orders</h1>
+        <Link href={`/admin/orders/print?status=${filter ?? "all"}`} className="btn btn-primary h-11">Print slips</Link>
+      </div>
 
       <nav className="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
         {[undefined, ...orderStatuses].map((s) => (
           <Link
+            prefetch={false}
             key={s ?? "all"}
             href={s ? `/admin/orders?status=${s}` : "/admin/orders"}
             className={`rounded-full px-4 py-1.5 capitalize ${s === filter ? "bg-forest text-cream" : "bg-white text-forest hover:bg-cream"}`}
@@ -46,7 +50,7 @@ export default async function Orders({ searchParams }: PageProps<"/admin/orders"
               {rows.map((o) => (
                 <tr key={o.id} className="border-t border-forest/10 hover:bg-cream/60">
                   <td className="px-4 py-3 font-semibold text-forest">
-                    <Link href={`/admin/orders/${o.id}`} className="underline decoration-forest/25 underline-offset-4 hover:decoration-forest">{o.id}</Link>
+                    <Link prefetch={false} href={`/admin/orders/${o.id}`} className="underline decoration-forest/25 underline-offset-4 hover:decoration-forest">{o.id}</Link>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-ink-muted">{date(o.createdAt)}</td>
                   <td className="px-4 py-3">{o.name}<span className="block text-ink-muted">+91 {o.phone}</span></td>

@@ -6,14 +6,14 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const admin = await requireAdmin();
 
   return (
-    <div className="min-h-screen bg-cream-deep/50">
-      <header className="border-b border-forest/10 bg-forest text-cream">
+    <div className="min-h-screen bg-cream-deep/50 print:min-h-0 print:bg-white">
+      <header className="border-b border-forest/10 bg-forest text-cream print:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
           <nav className="flex items-center gap-5">
-            <Link href="/admin/orders" className="font-poster text-2xl">Fresh Mewa Admin</Link>
-            <Link href="/admin/orders" className="text-sm text-cream/80 hover:text-cream">Orders</Link>
-            <Link href="/admin/blog" className="text-sm text-cream/80 hover:text-cream">Blog</Link>
-            <Link href="/admin/stock" className="text-sm text-cream/80 hover:text-cream">Stock</Link>
+            <Link prefetch={false} href="/admin/orders" className="font-poster text-2xl">Fresh Mewa Admin</Link>
+            <Link prefetch={false} href="/admin/orders" className="text-sm text-cream/80 hover:text-cream">Orders</Link>
+            <Link prefetch={false} href="/admin/blog" className="text-sm text-cream/80 hover:text-cream">Blog</Link>
+            <Link prefetch={false} href="/admin/stock" className="text-sm text-cream/80 hover:text-cream">Stock</Link>
           </nav>
           <div className="flex items-center gap-4 text-sm">
             <span className="text-cream/70 max-sm:hidden">{admin.email}</span>
@@ -25,7 +25,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-5 py-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-5 py-8 print:max-w-none print:p-0">{children}</main>
     </div>
   );
 }

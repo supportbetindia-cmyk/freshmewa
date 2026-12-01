@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMeta } from "@/lib/content";
 import { listPublishedCategories, listPublishedPosts } from "@/lib/db/posts";
 import PostCard from "./PostCard";
 
-export const metadata: Metadata = {
-  title: "Blog — Fresh Mewa",
-  description: "Makhana recipes, snacking ideas and stories from the Fresh Mewa kitchen.",
-  alternates: { canonical: "/blog" },
-};
+export const metadata: Metadata = pageMeta(
+  {
+    title: "Fresh Mewa Blog | Makhana Recipes and Healthy Snack Ideas",
+    description: "Explore delicious makhana recipes and healthy snacking ideas with Fresh Mewa. Discover nutrition tips, flavour inspiration and easy snack ideas.",
+  },
+  "/blog",
+);
 
 export default async function BlogPage() {
   const [posts, cats] = await Promise.all([listPublishedPosts(), listPublishedCategories()]);

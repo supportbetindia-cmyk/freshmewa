@@ -1,20 +1,14 @@
-"use client";
-
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
-import { useAccount } from "@/lib/account";
 import { formatINR, routes } from "@/lib/content";
+import type { OrderRow } from "@/lib/db/orders";
 
-export default function OrderConfirmation({ id }: { id: string }) {
-  const { orders, ready } = useAccount();
-  const order = orders.find((o) => o.id === id);
-
-  if (!ready) return <div className="min-h-[50vh]" aria-busy />;
-
+/** Loaded on the server from the database, so it works on any device. */
+export default function OrderConfirmation({ order }: { order: OrderRow | undefined }) {
   if (!order) {
     return (
       <div className="py-16 text-center">
-        <p className="font-display text-2xl italic text-forest">We couldn&apos;t find that order on this device.</p>
+        <p className="font-display text-2xl italic text-forest">We couldn&apos;t find that order.</p>
         <Link href="/account" className="btn btn-primary mt-5">
           My Orders
         </Link>

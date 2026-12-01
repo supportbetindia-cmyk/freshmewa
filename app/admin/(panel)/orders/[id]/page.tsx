@@ -22,7 +22,10 @@ export default async function OrderDetails({ params }: PageProps<"/admin/orders/
           <p className="text-ink-muted">{placed} · Cash on Delivery</p>
         </div>
 
-        <StatusForm key={order.id} id={order.id} status={order.status} />
+        <div className="flex flex-wrap items-end gap-3">
+          <Link href={`/admin/orders/${order.id}/print`} className="btn h-11 border border-forest/20 bg-white text-forest hover:bg-cream">Print slip</Link>
+          <StatusForm key={order.id} id={order.id} status={order.status} />
+        </div>
       </div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[1.4fr_1fr]">

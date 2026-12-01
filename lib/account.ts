@@ -44,9 +44,10 @@ function subscribe(listener: () => void) {
 export const account = {
   placeOrder(order: Order, email: string) {
     const known = state.addresses.some((a) => sameAddress(a, order.address));
+    const seen = state.orders.some((o) => o.id === order.id);
     set({
       profile: { name: order.name, phone: order.phone, email },
-      orders: [order, ...state.orders],
+      orders: seen ? state.orders : [order, ...state.orders],
       addresses: known ? state.addresses : [...state.addresses, order.address],
     });
   },

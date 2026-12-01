@@ -130,7 +130,7 @@ export default function AccountView({ user, orders, addresses }: { user: { name:
                 {addresses.length === 0 ? (
                   <Empty
                     title="No saved addresses"
-                    text="Add one now, or it'll be saved when you check out"
+                    text="Add an address to keep it on your account"
                     action={
                       <button type="button" onClick={openAddressForm} className="btn btn-primary mt-6 gap-2">
                         <Plus className="size-4" /> Add New Address

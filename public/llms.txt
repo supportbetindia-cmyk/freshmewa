@@ -15,5 +15,6 @@ Fresh Mewa (bestfreshmewa.com) sells flavoured roasted makhana (fox nuts) online
 - [Shop all flavours](https://www.bestfreshmewa.com/shop-dry-fruits)
 - [Our Story](https://www.bestfreshmewa.com/our-story-fresh-mewa)
 - [Shipping & Returns Policy](https://www.bestfreshmewa.com/shipping-returns-policy)
-- [Blog](https://www.bestfreshmewa.com/blog)
+- [Blog](https://www.bestfreshmewa.com/blog): makhana recipes, nutrition tips and healthy snack ideas
+- [Makhana blog category](https://www.bestfreshmewa.com/blog/category/makhana): articles on makhana recipes, nutritional benefits and snack ideas
 - [Instagram](https://www.instagram.com/fresh.mewa)

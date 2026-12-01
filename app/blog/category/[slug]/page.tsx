@@ -2,16 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
+import { pageMeta } from "@/lib/content";
 import { listPublishedCategories, listPublishedPosts } from "@/lib/db/posts";
 import PostCard from "../../PostCard";
+
+/** Hand-written SEO for categories that need exact wording. Other categories get a generated title. */
+const customMeta: Record<string, { title: string; description: string }> = {
+  makhana: {
+    title: "Explore the Makhana Blog Category | Fresh Mewa",
+    description: "Visit the Makhana category to discover blog posts about makhana recipes nutritional benefits healthy snack ideas and useful food guides.",
+  },
+};
 
 export async function generateMetadata({ params }: PageProps<"/blog/category/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const cat = (await listPublishedCategories()).find((c) => c.slug === slug);
   if (!cat) return {};
-  const title = `${cat.name} — Fresh Mewa Blog`;
-  const description = `Fresh Mewa articles about ${cat.name.toLowerCase()}.`;
-  return { title, description, alternates: { canonical: `/blog/category/${cat.slug}` }, openGraph: { title, description, url: `/blog/category/${cat.slug}` } };
+  const meta = customMeta[cat.slug] ?? { title: `${cat.name} — Fresh Mewa Blog`, description: `Fresh Mewa articles about ${cat.name.toLowerCase()}.` };
+  return pageMeta(meta, `/blog/category/${cat.slug}`);
 }
 
 export default async function CategoryPage({ params }: PageProps<"/blog/category/[slug]">) {

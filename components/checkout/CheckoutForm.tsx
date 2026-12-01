@@ -28,6 +28,7 @@ export default function CheckoutForm() {
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [placing, setPlacing] = useState(false);
   const [serverError, setServerError] = useState("");
+  const attemptKey = useRef<string | null>(null);
 
   const items = lines.filter((l) => bySlug[l.slug]);
   const subtotal = items.reduce((s, l) => s + packById(l.pack).price * l.qty, 0);
@@ -62,8 +63,16 @@ export default function CheckoutForm() {
     }
 
     setPlacing(true);
-    const res = await placeOrder(form, items).catch(() => ({ ok: false, error: "Couldn't reach the store. Check your connection and try again." }) as const);
+    // Same key on retry after a dropped connection, so the server can't place the order twice.
+    attemptKey.current ??= crypto.randomUUID();
+    const res = await placeOrder(form, items, attemptKey.current).catch(() => null);
+    if (!res) {
+      setPlacing(false);
+      setServerError("Couldn't reach the store. Check your connection and try again.");
+      return;
+    }
     if (!res.ok) {
+      attemptKey.current = null;
       setPlacing(false);
       setServerError(res.error);
       if ("errors" in res && res.errors) setErrors(res.errors);

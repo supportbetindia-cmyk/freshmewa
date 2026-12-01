@@ -13,8 +13,12 @@ export default function LoginForm({ next, signup = false }: { next: string; sign
 
   async function google() {
     setGoogleError("");
-    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: next });
-    if (error) setGoogleError("Google sign-in didn't work. Try the email code instead.");
+    try {
+      const { error } = await authClient.signIn.social({ provider: "google", callbackURL: next });
+      if (error) setGoogleError("Google sign-in didn't work. Try the email code instead.");
+    } catch {
+      setGoogleError("Google sign-in didn't work. Try the email code instead.");
+    }
   }
 
   return (

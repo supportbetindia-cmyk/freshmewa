@@ -6,7 +6,8 @@ export async function POST(req: Request) {
   const user = await getUser();
   if (user?.role !== "admin") return Response.json({ error: "Only the admin can upload." }, { status: 403 });
 
-  const file = (await req.formData()).get("file");
+  const form = await req.formData().catch(() => null);
+  const file = form?.get("file");
   if (!(file instanceof File)) return Response.json({ error: "No file." }, { status: 400 });
   if (file.size > MAX_IMAGE_BYTES) return Response.json({ error: "Image is over 3 MB. Please resize it first." }, { status: 413 });
 

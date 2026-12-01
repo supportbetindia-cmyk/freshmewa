@@ -54,7 +54,7 @@ export const navLinks = [
   { label: "Flavours", href: "/#flavours" },
   { label: "Why Fresh Mewa", href: "/#why" },
   { label: "Our Story", href: routes.story },
-  { label: "Blog", href: "/blog" },
+  { label: "Insights", href: "/blog" },
   { label: "FAQs", href: "/#faq" },
 ]
 
