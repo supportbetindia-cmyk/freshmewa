@@ -6,10 +6,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Banknote, CreditCard, Lock, MapPin, ShoppingBag } from "lucide-react";
 import { account, useAccount, validateCheckout, type Address, type CheckoutForm as Form } from "@/lib/account";
-import { placeOrder } from "@/app/checkout/actions";
+import { placeOrder, startOnlinePayment } from "@/app/checkout/actions";
 import { cart, countItems, useCart } from "@/lib/cart";
-import { checkoutSettings, flavours, formatINR, indianStates, packById, routes, tones } from "@/lib/content";
+import { checkoutSettings, flavours, formatINR, indianStates, packById, priceFor, routes, tones } from "@/lib/content";
 import { productImage } from "@/lib/product-images";
+import type { Order } from "@/lib/orders";
 
 const bySlug = Object.fromEntries(flavours.map((f) => [f.slug, f]));
 const fields: (keyof Form)[] = ["name", "phone", "email", "line", "city", "state", "pincode"];
@@ -20,6 +21,24 @@ const fullLine = (a: Address) =>
 const input =
   "mt-1.5 h-12 w-full rounded-xl border border-forest/20 bg-white px-4 text-[0.98rem] text-forest outline-none transition-[border-color,box-shadow] placeholder:text-ink-muted/60 focus:border-forest focus:ring-4 focus:ring-gold-soft/50 aria-[invalid=true]:border-chilli";
 
+type RzpResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
+type RzpInstance = { open(): void; on(event: "payment.failed", cb: (r: { error: { description: string } }) => void): void };
+type RzpCtor = new (options: Record<string, unknown>) => RzpInstance;
+
+
+function loadRazorpay(): Promise<RzpCtor> {
+  const w = window as unknown as { Razorpay?: RzpCtor };
+  if (w.Razorpay) return Promise.resolve(w.Razorpay);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js";
+    s.async = true;
+    s.onload = () => (w.Razorpay ? resolve(w.Razorpay) : reject(new Error("Razorpay missing")));
+    s.onerror = () => reject(new Error("Razorpay failed to load"));
+    document.body.appendChild(s);
+  });
+}
+
 export default function CheckoutForm() {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
@@ -29,10 +48,12 @@ export default function CheckoutForm() {
   const [placing, setPlacing] = useState(false);
   const [serverError, setServerError] = useState("");
   const attemptKey = useRef<string | null>(null);
+  const [method, setMethod] = useState<"cod" | "online">("online");
 
   const items = lines.filter((l) => bySlug[l.slug]);
-  const subtotal = items.reduce((s, l) => s + packById(l.pack).price * l.qty, 0);
-  const savings = items.reduce((s, l) => s + (packById(l.pack).mrp - packById(l.pack).price) * l.qty, 0);
+  const unitPrice = (l: (typeof items)[number]) => priceFor(packById(l.pack), method);
+  const subtotal = items.reduce((s, l) => s + unitPrice(l) * l.qty, 0);
+  const savings = items.reduce((s, l) => s + (packById(l.pack).mrp - unitPrice(l)) * l.qty, 0);
   const delivery = checkoutSettings.deliveryFee;
   const total = subtotal + delivery;
   const last = addresses[0];
@@ -63,28 +84,80 @@ export default function CheckoutForm() {
     }
 
     setPlacing(true);
-    // Same key on retry after a dropped connection, so the server can't place the order twice.
+   
     attemptKey.current ??= crypto.randomUUID();
-    const res = await placeOrder(form, items, attemptKey.current).catch(() => null);
-    if (!res) {
-      setPlacing(false);
-      setServerError("Couldn't reach the store. Check your connection and try again.");
-      return;
-    }
-    if (!res.ok) {
+    const key = attemptKey.current;
+
+    const fail = (error: string, errs?: Partial<Record<keyof Form, string>>) => {
       attemptKey.current = null;
       setPlacing(false);
-      setServerError(res.error);
-      if ("errors" in res && res.errors) setErrors(res.errors);
+      setServerError(error);
+      if (errs) setErrors(errs);
+    };
+    const networkFail = () => {
+      setPlacing(false);
+      setServerError("Couldn't reach the store. Check your connection and try again.");
+    };
+
+    if (method === "online") {
+      const start = await startOnlinePayment(form, items).catch(() => null);
+      if (!start) return networkFail();
+      if (!start.ok) return fail(start.error, start.errors);
+
+      let Razorpay: RzpCtor;
+      try {
+        Razorpay = await loadRazorpay();
+      } catch {
+        return networkFail();
+      }
+      const rzp = new Razorpay({
+        key: start.keyId,
+        amount: start.amount,
+        currency: start.currency,
+        name: "Fresh Mewa",
+        description: "Makhana order",
+        order_id: start.orderId,
+        prefill: { name: form.name, email: form.email, contact: form.phone },
+        theme: { color: "#1e3418" },
+        handler: async (r: RzpResponse) => {
+          const res = await placeOrder(form, items, key, {
+            method: "online",
+            razorpayOrderId: r.razorpay_order_id,
+            razorpayPaymentId: r.razorpay_payment_id,
+            razorpaySignature: r.razorpay_signature,
+          }).catch(() => null);
+          if (!res) return setServerError("Payment received but we couldn't confirm the order. Please check My Orders, or contact us with your payment ID.");
+          if (!res.ok) return fail(res.error);
+          finish(res.order, form.email);
+        },
+        modal: {
+          ondismiss: () => {
+            setPlacing(false);
+            setServerError("Payment cancelled. Your cart is still here.");
+          },
+        },
+      });
+      rzp.on("payment.failed", (r) => {
+        setPlacing(false);
+        setServerError(`Payment failed: ${r.error.description}. Please try again.`);
+      });
+      rzp.open();
       return;
     }
-    const order = res.order;
-    account.placeOrder(order, form.email);
+
+    const res = await placeOrder(form, items, key, { method: "cod" }).catch(() => null);  
+    if (!res) return networkFail();
+    if (!res.ok) return fail(res.error, "errors" in res ? res.errors : undefined);
+    finish(res.order, form.email);
+  }
+
+  function finish(order: Order, email: string) {
+    account.placeOrder(order, email);
     cart.clear();
 
     if (checkoutSettings.orderWhatsApp) {
       const text = [
-        `New order ${order.id} (Cash on Delivery)`,
+        `New order ${order.id} (${order.payment === "online" ? "Paid online" : "Cash on Delivery"})`,
         ...order.items.map((i) => `• ${i.name} ${i.packLabel} × ${i.qty} = ${formatINR(i.price * i.qty)}`),
         `Total: ${formatINR(order.total)}`,
         `${order.name}, ${order.phone}`,
@@ -225,21 +298,22 @@ export default function CheckoutForm() {
           <legend className="sr-only">Payment</legend>
           <h2 className="font-poster text-2xl text-forest">3. Payment</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-forest bg-cream p-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold">
-              <input type="radio" name="payment" value="cod" defaultChecked className="size-4 accent-forest" />
+            <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold ${method === "cod" ? "border-forest bg-cream" : "border-forest/15 bg-white"}`}>
+              <input type="radio" name="payment" value="cod" checked={method === "cod"} onChange={() => setMethod("cod")} className="size-4 accent-forest" />
               <Banknote className="size-5 text-forest" />
               <span>
                 <span className="block font-semibold text-forest">Cash on Delivery</span>
                 <span className="text-sm text-ink-muted">Pay when your order arrives</span>
               </span>
             </label>
-            <div aria-disabled className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-forest/15 p-4 opacity-60">
+            <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold ${method === "online" ? "border-forest bg-cream" : "border-forest/15 bg-white"}`}>
+              <input type="radio" name="payment" value="online" checked={method === "online"} onChange={() => setMethod("online")} className="size-4 accent-forest" />
               <CreditCard className="size-5 text-forest" />
               <span>
-                <span className="block font-semibold text-forest">UPI / Cards</span>
-                <span className="text-sm text-ink-muted">Coming soon</span>
+                <span className="block font-semibold text-forest">UPI / Cards / Netbanking</span>
+                <span className="text-sm text-ink-muted">Pay securely now with Razorpay</span>
               </span>
-            </div>
+            </label>
           </div>
         </fieldset>
       </div>
@@ -262,7 +336,7 @@ export default function CheckoutForm() {
                   <span className="block font-semibold text-forest">{f.name}</span>
                   <span className="text-ink-muted">{p.label}</span>
                 </span>
-                <span className="font-semibold tabular-nums text-forest">{formatINR(p.price * l.qty)}</span>
+                <span className="font-semibold tabular-nums text-forest">{formatINR(priceFor(p, method) * l.qty)}</span>
               </li>
             );
           })}
@@ -288,7 +362,7 @@ export default function CheckoutForm() {
           </div>
         </dl>
         <button type="submit" disabled={placing} className="btn btn-primary mt-5 w-full disabled:opacity-60">
-          {placing ? "Placing order…" : `Place order · ${formatINR(total)}`}
+          {placing ? "Placing order…" : method === "online" ? `Pay ${formatINR(total)}` : `Place order · ${formatINR(total)}`}
         </button>
         {serverError && (
           <p role="alert" className="mt-3 text-center text-sm font-medium text-chilli">

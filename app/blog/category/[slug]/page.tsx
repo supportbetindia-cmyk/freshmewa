@@ -6,6 +6,10 @@ import { pageMeta } from "@/lib/content";
 import { listPublishedCategories, listPublishedPosts } from "@/lib/db/posts";
 import PostCard from "../../PostCard";
 
+export async function generateStaticParams() {
+  return (await listPublishedCategories()).map((c) => ({ slug: c.slug }));
+}
+
 /** Hand-written SEO for categories that need exact wording. Other categories get a generated title. */
 const customMeta: Record<string, { title: string; description: string }> = {
   makhana: {

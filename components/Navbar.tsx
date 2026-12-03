@@ -8,11 +8,14 @@ import { Menu, ShoppingBag, User, X } from "lucide-react";
 import Logo from "./Logo";
 import logo from "@/public/images/logo.webp";
 import CartDrawer from "./CartDrawer";
-import AuthDialog from "./auth/AuthDialog";
+import dynamic from "next/dynamic";
 import { useSessionUser } from "./auth/useSessionUser";
 import { cart, countItems, useCart } from "@/lib/cart";
 import { ease } from "@/lib/motion";
 import { navLinks } from "@/lib/content";
+
+// The login pop-up pulls in the auth SDK (~400 KB), so it loads only when first opened.
+const AuthDialog = dynamic(() => import("./auth/AuthDialog"), { ssr: false });
 
 const iconBtn =
   "relative grid size-10 place-items-center rounded-full text-forest transition-colors hover:bg-forest/5 focus-visible:outline-2 focus-visible:outline-gold";
@@ -21,7 +24,7 @@ const pill = "inline-flex h-10 items-center justify-center rounded-full px-3 tex
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [auth, setAuth] = useState<{ open: boolean; signup: boolean; next: string }>({ open: false, signup: false, next: "/" });
+  const [auth, setAuth] = useState<{ open: boolean; signup: boolean; next: string; loaded: boolean }>({ open: false, signup: false, next: "/", loaded: false });
   const { scrollY } = useScroll();
   const pathname = usePathname();
   const user = useSessionUser();
@@ -48,7 +51,7 @@ export default function Navbar() {
 
   const openAuth = (signup: boolean) => {
     setOpen(false);
-    setAuth({ open: true, signup, next: window.location.pathname + window.location.search }); // come back to this page after login
+    setAuth({ open: true, signup, next: window.location.pathname + window.location.search, loaded: true }); // come back to this page after login
   };
 
   const goTo = (e: React.MouseEvent, href: string) => {
@@ -194,7 +197,7 @@ export default function Navbar() {
         )}
       </AnimatePresence>
 
-      <AuthDialog open={auth.open} next={auth.next} signup={auth.signup} onClose={() => setAuth((a) => ({ ...a, open: false }))} />
+      {auth.loaded && <AuthDialog open={auth.open} next={auth.next} signup={auth.signup} onClose={() => setAuth((a) => ({ ...a, open: false }))} />}
       <CartDrawer />
     </>
   );

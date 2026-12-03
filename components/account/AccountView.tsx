@@ -24,6 +24,11 @@ export default function AccountView({ user, orders, addresses }: { user: { name:
   const profile = { name: contact?.name || user.name, phone: contact?.phone ?? "", email: contact?.email || user.email };
   const [tab, setTab] = useState<Tab>("orders");
   const dialog = useRef<HTMLDialogElement>(null);
+  async function logout() {
+    account.logout();
+    await logOut().catch(() => null);
+    window.location.assign("/");
+  }
   const openAddressForm = () => {
     dialog.current?.showModal();
     dialog.current?.querySelector<HTMLInputElement>('[name="name"]')?.focus();
@@ -69,11 +74,9 @@ export default function AccountView({ user, orders, addresses }: { user: { name:
                 );
               })}
             </nav>
-            <form action={logOut} onSubmit={() => account.logout()}>
-              <button type="submit" className="btn btn-outline w-full gap-2 bg-white text-forest">
-                <LogOut className="size-4" /> Log out
-              </button>
-            </form>
+            <button type="button" onClick={logout} className="btn btn-outline w-full gap-2 bg-white text-forest">
+              <LogOut className="size-4" /> Log out
+            </button>
           </div>
 
           <section aria-live="polite" className="min-h-[28rem] rounded-[1.5rem] bg-white/70 p-5 sm:p-8">

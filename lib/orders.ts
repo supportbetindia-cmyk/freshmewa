@@ -29,7 +29,7 @@ export type Order = {
   savings: number;
   delivery: number;
   total: number;
-  payment: "cod";
+  payment: "cod" | "online";
   status: "Placed";
   name: string;
   phone: string;

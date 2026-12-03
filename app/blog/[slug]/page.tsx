@@ -12,8 +12,9 @@ import PostCard from "../PostCard";
 
 const getPost = cache(getPublishedPost);
 
-export function generateStaticParams() {
-  return [];
+/** Published posts are built at deploy time. New posts still build on first visit (dynamicParams). */
+export async function generateStaticParams() {
+  return (await listPublishedPosts()).map((p) => ({ slug: p.slug }));
 }
 
 const readingMinutes = (html: string) => Math.max(1, Math.round(html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 200));

@@ -2,13 +2,12 @@
 import { revalidatePath } from "next/cache";
 import { addMyAddress, removeMyAddress, setMyDefaultAddress } from "@/lib/db/addresses";
 import { validateAddress, type AddressForm } from "@/lib/orders";
-import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { requireUser } from "@/lib/auth/users";
 
+/** The browser does a full page load to "/" afterwards, so the navbar re-checks the login state. */
 export async function logOut() {
   await auth.signOut();
-  redirect("/");
 }
 
 

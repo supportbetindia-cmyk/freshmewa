@@ -21,7 +21,7 @@ export default function OrderConfirmation({ order }: { order: OrderRow | undefin
       <CheckCircle2 className="mx-auto size-14 text-pista" strokeWidth={1.6} />
       <h1 className="poster-h2 mt-3 text-forest">Order placed!</h1>
       <p className="mt-2 text-ink-muted">
-        Order <span className="font-semibold text-forest">{order.id}</span> · Cash on Delivery ·{" "}
+        Order <span className="font-semibold text-forest">{order.id}</span> · {order.payment === "online" ? "Paid online" : "Cash on Delivery"} ·{" "}
         <span className="font-semibold text-forest">{formatINR(order.total)}</span>
       </p>
       <ul className="mt-5 space-y-1 text-left text-[0.95rem] text-forest">

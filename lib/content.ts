@@ -255,12 +255,10 @@ export const shopFaqs = [
 ];
 
 
-export type Pack = { id: string; label: string; price: number; mrp: number };
+export type Pack = { id: string; label: string; price: number; mrp: number; cod:number };
 
 export const packs: Pack[] = [
-  { id: "60g", label: "60 g", price: 99, mrp: 119 },
-  { id: "120g", label: "120 g", price: 179, mrp: 219 },
-  { id: "250g", label: "250 g", price: 349, mrp: 429 },
+  { id: "75g", label: "75 g", price: 239, mrp: 265, cod:265, },
 ];
 
 export const productDetails: Record<string, { ingredients: string; nutrition: [string, string][] }> = {
@@ -300,6 +298,8 @@ export const productDetails: Record<string, { ingredients: string; nutrition: [s
 };
 
 export const packById = (id: string) => packs.find((p) => p.id === id) ?? packs[0];
+/** Cash on Delivery is charged the COD price (no online discount). Online payment gets the list price. */
+export const priceFor = (pack: Pack, method: "cod" | "online") => (method === "cod" ? pack.cod : pack.price);
 export const formatINR = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 

@@ -16,7 +16,9 @@ export const orders = pgTable("orders", {
   savings: integer().notNull().default(0),
   delivery: integer().notNull().default(0),
   total: integer().notNull(),
-  payment: text({ enum: ["cod"] }).notNull().default("cod"),
+  payment: text({ enum: ["cod", "online"] }).notNull().default("cod"),
+  razorpayOrderId: text("razorpay_order_id").unique(), // online orders only; one order per Razorpay order
+  razorpayPaymentId: text("razorpay_payment_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   stockTaken: boolean("stock_taken").notNull().default(false), // true while this order holds stock (false for orders placed before stock tracking, and after cancel)
   idempotencyKey: text("idempotency_key").unique(), // one per checkout attempt; a retry with the same key returns the same order
