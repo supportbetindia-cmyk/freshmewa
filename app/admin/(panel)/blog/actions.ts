@@ -44,6 +44,7 @@ function isDuplicate(err: unknown) {
 function refresh() {
   revalidatePath("/admin/blog", "layout");
   revalidatePath("/blog", "layout");
+  revalidatePath("/sitemap.xml"); // the sitemap is cached for an hour, so new and removed posts wait otherwise
 }
 
 export async function savePost(_prev: PostFormState, formData: FormData): Promise<PostFormState> {
@@ -60,6 +61,8 @@ export async function savePost(_prev: PostFormState, formData: FormData): Promis
     seoTitle: text("seoTitle") || null,
     seoDescription: text("seoDescription") || null,
     coverImage: text("coverImage") || null,
+    author: text("author").slice(0, 80) || null,
+    publisher: text("publisher").slice(0, 80) || null,
     category: text("category").slice(0, 60) || null,
     seoKeywords: text("seoKeywords").slice(0, 300) || null,
     body: sanitizeHtml(text("body"), allowedHtml),

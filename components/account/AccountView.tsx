@@ -27,6 +27,8 @@ export default function AccountView({ user, orders, addresses }: { user: { name:
   async function logout() {
     account.logout();
     await logOut().catch(() => null);
+    // Full page load on purpose: it resets the cached login state the navbar reads.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
   }
   const openAddressForm = () => {

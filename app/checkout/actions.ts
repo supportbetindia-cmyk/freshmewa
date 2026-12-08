@@ -26,20 +26,12 @@ const KEY = /^[A-Za-z0-9-]{16,64}$/;
 const RZ_ID = /^[A-Za-z0-9_]{4,64}$/;
 const MIN_PAISE = 100;
 
-async function findByKey(userId: string, key: string) {
+/** This user's order whose `column` equals `value` (idempotency key or Razorpay order ID). */
+async function findMine(userId: string, column: typeof orders.idempotencyKey | typeof orders.razorpayOrderId, value: string) {
   const [row] = await db
     .select()
     .from(orders)
-    .where(and(eq(orders.idempotencyKey, key), eq(orders.userId, userId)))
-    .limit(1);
-  return row;
-}
-
-async function findByRazorpayOrder(userId: string, razorpayOrderId: string) {
-  const [row] = await db
-    .select()
-    .from(orders)
-    .where(and(eq(orders.razorpayOrderId, razorpayOrderId), eq(orders.userId, userId)))
+    .where(and(eq(column, value), eq(orders.userId, userId)))
     .limit(1);
   return row;
 }
@@ -152,10 +144,10 @@ export async function placeOrder(form: CheckoutForm, lines: CartLine[], key: str
   const user = await requireUser("/checkout");
 
   if (typeof key !== "string" || !KEY.test(key)) return { ok: false, error: "Something went wrong. Please try again." };
-  const placed = await findByKey(user.id, key);
+  const placed = await findMine(user.id, orders.idempotencyKey, key);
   if (placed) return { ok: true, order: toOrder(placed) };
   if (payment?.method === "online") {
-    const paid = await findByRazorpayOrder(user.id, payment.razorpayOrderId);
+    const paid = await findMine(user.id, orders.razorpayOrderId, payment.razorpayOrderId);
     if (paid) return { ok: true, order: toOrder(paid) };
   }
 
@@ -230,7 +222,7 @@ export async function placeOrder(form: CheckoutForm, lines: CartLine[], key: str
     if (!mine) {
       await giveBack(stockLines);
       // A parallel request with the same key or Razorpay order may have won. Its order is the one to show.
-      const existing = (await findByKey(user.id, key)) ?? (isOnline ? await findByRazorpayOrder(user.id, payment.razorpayOrderId) : undefined);
+      const existing = (await findMine(user.id, orders.idempotencyKey, key)) ?? (isOnline ? await findMine(user.id, orders.razorpayOrderId, payment.razorpayOrderId) : undefined);
       if (existing) return { ok: true, order: toOrder(existing) };
       if (isOnline) return { ok: false, error: refundMessage("Couldn't place your order.", await refund(payment.razorpayPaymentId), payment.razorpayPaymentId) };
       return { ok: false, error: "Couldn't place your order. Please try again." };

@@ -70,8 +70,8 @@ export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
     mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
     datePublished: post.publishedAt!.toISOString(),
     dateModified: post.updatedAt.toISOString(),
-    author: { "@type": "Organization", name: "Fresh Mewa", url: siteUrl },
-    publisher: { "@type": "Organization", name: "Fresh Mewa", logo: { "@type": "ImageObject", url: `${siteUrl}/images/logo.webp` } },
+    author: post.author ? { "@type": "Person", name: post.author } : { "@type": "Organization", name: "Fresh Mewa", url: siteUrl },
+    publisher: { "@type": "Organization", name: post.publisher || "Fresh Mewa", logo:{ "@type": "ImageObject", url: `${siteUrl}/images/logo.webp` } },
   };
 
   return (
@@ -97,6 +97,7 @@ export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
         <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline"><ArrowLeft className="size-4" aria-hidden />All posts</Link>
         <h1 className="mt-4 font-display text-4xl leading-tight text-forest sm:text-5xl">{post.title}</h1>
         <p className="mt-3 text-ink-muted">
+          {post.author && <>By {post.author} · </>}
           <time dateTime={post.publishedAt!.toISOString()}>{formatDate(post.publishedAt!)}</time> · {readingMinutes(post.body)} min read
         </p>
         {post.category && (

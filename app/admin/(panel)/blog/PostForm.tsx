@@ -5,7 +5,7 @@ import { removePost, savePost } from "./actions";
 import RichEditor from "./RichEditor";
 import SeoFields, { field } from "./SeoFields";
 
-type Post = { id: number; slug: string; title: string; excerpt: string; seoTitle: string | null; seoDescription: string | null; seoKeywords: string | null; category: string | null; coverImage: string | null; body: string; publishedAt: Date | null };
+type Post = { id: number; slug: string; title: string; excerpt: string; seoTitle: string | null; seoDescription: string | null; seoKeywords: string | null; author: string | null; publisher: string | null; category: string | null; coverImage: string | null; body: string; publishedAt: Date | null };
 
 const label = "block text-sm font-semibold text-forest";
 const hint = "font-normal text-ink-muted";
@@ -32,6 +32,16 @@ export default function PostForm({ post, categories }: { post?: Post; categories
       <label className={label}>
         Short summary <span className={hint}>shown on the blog list and in Google</span>
         <textarea name="excerpt" rows={2} defaultValue={v?.excerpt} className={field} />
+      </label>
+
+      <label className={label}>
+        Author <span className={hint}>— shown under the title. Leave empty to show &quot;Fresh Mewa&quot;</span>
+        <input name="author" maxLength={80} defaultValue={v?.author ?? ""} placeholder="Fresh Mewa team" className={field} />
+      </label>
+
+      <label className={label}>
+        Publisher <span className={hint}>— the organisation behind the post, used for Google. Leave empty to use &quot;Fresh Mewa&quot;</span>
+        <input name="publisher" maxLength={80} defaultValue={v?.publisher ?? ""} placeholder="Fresh Mewa" className={field} />
       </label>
 
       <label className={label}>

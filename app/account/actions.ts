@@ -10,8 +10,6 @@ export async function logOut() {
   await auth.signOut();
 }
 
-
-
 const addressFields: (keyof AddressForm)[] = ["name", "phone", "email", "line", "line2", "locality", "landmark", "pincode", "city", "state"];
 
 export async function saveAddress(formData: FormData): Promise<{ errors?: Partial<Record<keyof AddressForm, string>>; error?: string }> {

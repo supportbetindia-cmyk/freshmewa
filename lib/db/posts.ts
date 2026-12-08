@@ -5,7 +5,7 @@ import { slugify } from "@/lib/content";
 import { db } from ".";
 import { posts } from "./schema";
 
-export type PostInput = Pick<typeof posts.$inferInsert, "slug" | "title" | "excerpt" | "seoTitle" | "seoDescription" | "seoKeywords" | "category" | "coverImage" | "body">;
+export type PostInput = Pick<typeof posts.$inferInsert, "slug" | "title" | "excerpt" | "seoTitle" | "seoDescription" | "seoKeywords" | "category" | "author" | "publisher" | "coverImage" | "body">;
 
 export async function listPublishedPosts(category?: string) {
   return db

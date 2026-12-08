@@ -31,20 +31,24 @@ export const seo = {
     "peri-peri": {
       title: "Peri Peri Makhana | Spicy Roasted Fox Nuts – Fresh Mewa",
       description: "Shop Fresh Mewa Peri Peri Makhana, a crunchy roasted fox nuts snack coated with bold peri peri spices. Perfect for anytime snacking and flavourful cravings.",
+      keywords: ["Peri Peri Makhana", "peri peri roasted makhana", "peri peri makhana online", "spicy makhana", "buy peri peri makhana", "Peri peri flavour makhana"],
     },
     "salt-pepper": {
       title: "Salt & Pepper Makhana | Roasted Fox Nuts – Fresh Mewa",
       description: "Discover Fresh Mewa Salt & Pepper Makhana, featuring crunchy roasted fox nuts seasoned with the perfect blend of salt and pepper for a flavourful snack.",
+      keywords: ["Salt and pepper makhana", "Salt and pepper roasted makhana", "Salt and Pepper Dry Fruits", "salt and pepper fox nuts", "buy Salt and pepper makhana"],
     },
     pudina: {
       title: "Pudina Makhana | Mint Roasted Fox Nuts | Fresh Mewa",
       description: "Enjoy crunchy roasted Pudina Makhana by Fresh Mewa, seasoned with mint and savoury spices. A refreshing fox nuts snack for everyday cravings and snack breaks.",
+      keywords: ["Pudina Makhana", "Buy Pudina Makhana Online", "Crunchy Pudina Makhana", "Roasted Pudina Makhana", "Mint Flavoured Makhana"],
     },
   } as Record<string, { title: string; description: string }>,
 };
 
-export const pageMeta = (s: { title: string; description: string }, path: string) => ({
+export const pageMeta = ({ keywords, ...s }: { title: string; description: string; keywords?: string[] }, path: string) => ({
   ...s,
+  keywords,
   alternates: { canonical: path },
   openGraph: { ...s, url: path, siteName: "Fresh Mewa", locale: "en_IN", type: "website" as const, images: "/opengraph-image.jpg" },
 });

@@ -13,7 +13,21 @@ import FinalCta from "@/components/sections/FinalCta";
 import type { Metadata } from "next";
 import { faqs, flavours, pageMeta, routes, seo, tones } from "@/lib/content";
 
-export const metadata: Metadata = pageMeta(seo.home, "/");
+export const metadata: Metadata = {
+  ...pageMeta(seo.home, "/"),
+  keywords: [
+    "Fresh Mewa",
+    "Best Fresh Mewa",
+    "Roasted Makhana",
+    "Buy Makhana Online",
+    "best dry fruits online",
+    "mewa online shopping",
+    "flavoured makhana",
+    "premium dry fruits",
+    "Healthy savory snacks",
+    "Crunchy makhana snacks",
+  ],
+};
 
 export default function Home() {
   return (

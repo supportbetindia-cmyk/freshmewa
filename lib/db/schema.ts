@@ -35,6 +35,8 @@ export const posts = pgTable("posts", {
   excerpt: text().notNull().default(""),
   seoTitle: text("seo_title"),
   seoDescription: text("seo_description"),
+  author: text(),                                         // shown on the post; null = "Fresh Mewa"
+  publisher: text(),                                      // organisation in the structured data; null = "Fresh Mewa"
   category: text(),                                       // display name, e.g. "Recipes"; null = uncategorised
   seoKeywords: text("seo_keywords"),                      // comma-separated; null = none
   coverImage: text("cover_image"),
