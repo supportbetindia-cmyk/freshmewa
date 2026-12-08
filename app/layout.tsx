@@ -101,12 +101,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </noscript>
       </head>
       <body>
-        {/* <Script src="https://www.googletagmanager.com/gtm.js?id=GTM-57ZBCQDP" strategy="lazyOnload" />
+        <Script src="https://www.googletagmanager.com/gtm.js?id=GTM-57ZBCQDP" strategy="lazyOnload" />
         <Script id="freshmewa-analytics" strategy="lazyOnload">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());`}
-        </Script> */}
+        </Script>
         <LazyMotion features={domAnimation} strict>
           <MotionConfig reducedMotion="user">
             <HideOnAdmin><Navbar /></HideOnAdmin>
