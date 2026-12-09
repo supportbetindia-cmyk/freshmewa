@@ -1,3 +1,4 @@
+
 import JsonLd from "@/components/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -12,7 +13,6 @@ import PostCard from "../PostCard";
 
 const getPost = cache(getPublishedPost);
 
-/** Published posts are built at deploy time. New posts still build on first visit (dynamicParams). */
 export async function generateStaticParams() {
   return (await listPublishedPosts()).map((p) => ({ slug: p.slug }));
 }

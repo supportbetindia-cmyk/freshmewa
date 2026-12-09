@@ -53,7 +53,7 @@ function toOrder(row: typeof orders.$inferSelect): Order {
   };
 }
 
-/** Prices the cart from the product list (never from the browser). COD and online have different prices. */
+
 type Priced = { items: OrderItem[]; subtotal: number; savings: number; delivery: number; total: number };
 function priceCart(lines: CartLine[], method: "cod" | "online"): Priced | { error: string } {
   if (!Array.isArray(lines) || lines.length === 0) return { error: "Your cart is empty." };
@@ -72,7 +72,7 @@ function priceCart(lines: CartLine[], method: "cod" | "online"): Priced | { erro
   return { items, subtotal, savings, delivery, total: subtotal + delivery };
 }
 
-/** Step 1 of online payment: create the Razorpay order for the server-priced total. Nothing is saved or reserved yet. */
+
 export async function startOnlinePayment(form: CheckoutForm, lines: CartLine[]): Promise<OnlineStart> {
   await requireUser("/checkout");
 

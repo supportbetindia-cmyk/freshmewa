@@ -16,8 +16,8 @@ export default async function BlogPage() {
   const [posts, cats] = await Promise.all([listPublishedPosts(), listPublishedCategories()]);
 
   return (
-    <main className="mx-auto max-w-5xl px-5 pb-16 pt-28 sm:px-8 lg:pt-32">
-      <h1 className="font-poster text-5xl text-forest sm:text-6xl">Blog</h1>
+    <main className="mx-auto max-w-7xl px-5 pb-16 pt-28 sm:px-8 lg:pt-32">
+      <h1 className="font-poster text-5xl text-forest text-center sm:text-6xl">Blog</h1>
 
       {cats.length > 0 && (
         <ul className="mt-5 flex flex-wrap gap-2" aria-label="Categories">
@@ -33,7 +33,7 @@ export default async function BlogPage() {
       {posts.length === 0 ? (
         <p className="mt-6 text-ink-muted">No posts yet — check back soon.</p>
       ) : (
-        <ul className="mt-8 grid gap-5 sm:grid-cols-2">
+        <ul className="mt-8 grid gap-5  sm:grid-cols-3">
           {posts.map((p) => (
             <li key={p.slug}>
               <PostCard post={p} sizes="(min-width: 640px) 30rem, 100vw" />
