@@ -14,6 +14,7 @@ export const metadata: Metadata = pageMeta(
 
 export default async function BlogPage() {
   const [posts, cats] = await Promise.all([listPublishedPosts(), listPublishedCategories()]);
+  console.log(posts)
 
   return (
     <main className="mx-auto max-w-7xl px-5 pb-16 pt-28 sm:px-8 lg:pt-32">
