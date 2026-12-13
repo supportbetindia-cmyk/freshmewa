@@ -155,7 +155,9 @@ export default function Navbar() {
               className="grain fixed inset-y-0 left-0 z-[70] flex w-[min(86vw,380px)] flex-col overflow-hidden bg-cream px-6 pb-8 pt-6"
             >
               <div className="flex items-center justify-between">
-                <Logo />
+               <Link href="/" aria-label="Fresh Mewa home" className="shrink-0">
+            <img src={logo.src} alt="Fresh Mewa" loading="eager" className="h-12 w-auto sm:h-16" />
+          </Link>
                 <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className={iconBtn} autoFocus>
                   <X className="size-5" strokeWidth={1.6} />
                 </button>
