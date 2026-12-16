@@ -9,7 +9,7 @@ export default function   PostCard({ post: p, sizes }: { post: Card; sizes: stri
   return (
     <Link
       href={`/blog/${p.slug}`}
-      className="flex h-full sm:w-96 flex-col overflow-hidden rounded-[1.75rem] border border-forest/10 bg-white transition hover:-translate-y-0.5 hover:border-forest/30"
+      className="flex h-full  flex-col overflow-hidden rounded-[1.75rem] border border-forest/10 bg-white transition hover:-translate-y-0.5 hover:border-forest/30"
     >
       {p.coverImage && <CoverImage src={p.coverImage} alt="" sizes={sizes} />}
       <div className="flex flex-1 flex-col p-6 h-56">

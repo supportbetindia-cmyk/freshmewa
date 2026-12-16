@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Reveal from "../ui/Reveal";
 import { Ornament } from "../ui/Ornaments";
-import chaiMakhana from "@/public/images/hero/chai-makhana.webp";
-import handMakhana from "@/public/images/hero/hand-makhana.webp";
+import chaiMakhana from "@/public/fresh-mewa-three-flavours.webp";
+import handMakhana from "@/public/peri-peri-makhana.webp";
 
 export default function Intro() {
   return (
@@ -18,14 +18,14 @@ export default function Intro() {
           <Image
             src={chaiMakhana}
             quality={75}
-            alt="Two kulhads of chai with roasted makhana spilled beside them"
-            sizes="(min-width: 1024px) 21rem, 65vw"
-            className="mx-auto mt-5 h-auto w-[65%] max-w-[21rem] lg:mx-0"
+            alt="Bowls of Pudina, Salt & Pepper and Peri Peri roasted makhana"
+            sizes="(min-width: 1024px) 32rem, 90vw"
+            className="mx-auto mt-5 h-auto w-[90%] max-w-[32rem] lg:mx-0"
           />
         </Reveal>
 
         <div
-          style={{ "--hand": "clamp(10rem, 30vw, 16rem)" } as React.CSSProperties}
+          style={{ "--hand": "clamp(12rem, 38vw, 23rem)" } as React.CSSProperties}
           className="relative pt-[calc(var(--hand)*0.94-1.25rem)]"
         >
           <Reveal delay={0.15} className="absolute right-0 top-0 z-10 w-[var(--hand)] sm:right-4">
@@ -33,8 +33,8 @@ export default function Intro() {
               src={handMakhana}
               quality={75}
               alt="Illustrated hand tossing a handful of roasted makhana"
-              sizes="(min-width: 1024px) 16rem, 30vw"
-              className="h-auto w-full -rotate-3 animate-[float_6s_ease-in-out_infinite] motion-reduce:animate-none"
+              sizes="(min-width: 1120px) 27rem, 38vw"
+              className="w-4xl -rotate-3 animate-[float_6s_ease-in-out_infinite] motion-reduce:animate-none"
             />
           </Reveal>
           <Reveal delay={0.1} className="relative rounded-[1.75rem] border border-forest/10 bg-white/50 p-6 sm:p-8">

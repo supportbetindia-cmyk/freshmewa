@@ -111,9 +111,9 @@ export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
         {related.length > 0 && (
           <section aria-labelledby="more-posts" className="mt-14 border-t border-forest/10 pt-8">
             <h2 id="more-posts" className="font-poster text-3xl text-forest">More from the blog</h2>
-            <ul className="mt-5 grid gap-5 sm:grid-cols-2">
+            <ul className="mt-5 grid gap-8 sm:grid-cols-2">
               {related.map((p) => (
-                <li key={p.slug}><PostCard post={p} sizes="(min-width: 640px) 21rem, 100vw" /></li>
+                <li key={p.slug}><PostCard post={p} sizes="(min-width: 240px) 15rem, 90vw" /></li>
               ))}
             </ul>
           </section>
