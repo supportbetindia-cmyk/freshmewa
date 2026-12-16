@@ -56,6 +56,12 @@ export const metadata: Metadata = {
     "Crunchy, flavourful roasted makhana in Pudina, Salt & Pepper and Peri Peri. Made for chai breaks, desk snacking, travel and movie nights.",
   openGraph: { siteName: "Fresh Mewa", locale: "en_IN", type: "website" },
   twitter: { card: "summary_large_image" },
+  // Every page is indexable unless it sets its own `robots` (account, checkout, login and admin opt out).
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
   verification: {
     google: "T8Z6lB0rWeHbSKEmokhdtblt-psIQsMAi0fNawzgypo",
   },
