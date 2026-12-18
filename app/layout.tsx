@@ -108,6 +108,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <Script src="https://www.googletagmanager.com/gtm.js?id=GTM-57ZBCQDP" strategy="lazyOnload" />
+        <Script src="https://www.googletagmanager.com/gtm.js?id=GTM-P3N5SVLV" strategy="lazyOnload" />
         <Script id="freshmewa-analytics" strategy="lazyOnload">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
