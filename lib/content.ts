@@ -270,9 +270,9 @@ export const packs: Pack[] = [
  * `qty` packs (any mix of flavours) when paying online. Other quantities pay the normal price per pack.
  */
 export const packOffers: { qty: number; price?: number; title: string; detail: string }[] = [
-  { qty: 3, price: 649, title: "Three Packaging", detail: "(10% Extra of Sale Price) - Total 20%" },
-  { qty: 2, price: 459, title: "Dual Packaging", detail: "(5% Extra of Sale Price) - Total 15%" },
-  { qty: 1, title: "Single", detail: "10% on MRP" },
+  { qty: 3, price: 649, title: "🎉 Buy Any 3 Flavours", detail: "Get 20% OFF!" },
+  { qty: 2, price: 459, title: "🔥 Buy Any 2 Flavours", detail: "Get 15% OFF!" },
+  { qty: 1, title: "✨ Get 10% OFF", detail: "on Every Single Flavour!" },
 ];
 const OFFER_PACK = "75g";
 
