@@ -34,7 +34,7 @@ export function ChapterNav() {
   }, []);
 
   return (
-    <nav aria-label="Chapters" className="sticky top-28 hidden lg:block">
+    <nav aria-label="Chapters" className="sticky top-37 hidden lg:block">
       <p className="font-hand text-sm font-bold uppercase tracking-[0.18em] text-gold">The chapters</p>
       <ol className="mt-3 space-y-0.5 border-l-2 border-dashed border-forest/15">
         {storyChapters.map((c, i) => {

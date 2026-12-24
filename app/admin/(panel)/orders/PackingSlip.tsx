@@ -1,5 +1,5 @@
 import { formatINR } from "@/lib/content";
-import { formatAddress } from "@/lib/orders";
+import { formatAddress, orderDiscount } from "@/lib/orders";
 import type { OrderRow } from "@/lib/db/orders";
 import Barcode from "./Barcode";
 
@@ -59,6 +59,7 @@ export default function PackingSlip({ order }: { order: OrderRow }) {
 
       <dl className="mt-3 ml-auto max-w-xs space-y-1 text-sm">
         <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{formatINR(order.subtotal)}</dd></div>
+        {orderDiscount(order) > 0 && <div className="flex justify-between"><dt>Pack offer</dt><dd className="tabular-nums">−{formatINR(orderDiscount(order))}</dd></div>}
         <div className="flex justify-between"><dt>Delivery</dt><dd className="tabular-nums">{order.delivery ? formatINR(order.delivery) : "Free"}</dd></div>
         <div className="flex justify-between border-t border-black pt-1 text-base font-bold"><dt>Total</dt><dd className="tabular-nums">{formatINR(order.total)}</dd></div>
       </dl>

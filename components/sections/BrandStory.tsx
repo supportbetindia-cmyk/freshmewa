@@ -10,7 +10,7 @@ export default function BrandStory() {
   return (
     <section id="story" className="scroll-mt-20 bg-cream-deep py-14 sm:py-16 lg:py-20">
       <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
-        <div className="lg:sticky lg:top-24 lg:self-start">
+        <div className="lg:sticky lg:top-33 lg:self-start">
           <Reveal>
             <h2 className="poster-h2 text-forest">
               Why <span className="text-gold">Fresh Mewa?</span>

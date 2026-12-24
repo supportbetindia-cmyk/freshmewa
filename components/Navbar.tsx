@@ -8,6 +8,7 @@ import { Menu, ShoppingBag, User, X } from "lucide-react";
 import Logo from "./Logo";
 import logo from "@/public/images/logo.webp";
 import CartDrawer from "./CartDrawer";
+import OfferBar from "./OfferBar";
 import dynamic from "next/dynamic";
 import { useSessionUser } from "./auth/useSessionUser";
 import { cart, countItems, useCart } from "@/lib/cart";
@@ -31,6 +32,7 @@ export default function Navbar() {
   const { lines, open: cartOpen } = useCart();
   const cartCount = countItems(lines);
   const locked = open || cartOpen;
+  const showOffers = pathname !== "/checkout/success"; // no offers on the thank-you page: they have just bought
 
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
 
@@ -128,7 +130,10 @@ export default function Navbar() {
             </button>
           </div>
         </nav>
+        {showOffers && <OfferBar />}
       </header>
+      {/* Pages already clear the fixed navbar; this adds room for the offer bar below it. */}
+      {showOffers && <div aria-hidden className="h-(--offer-h)" />}
 
       <AnimatePresence>
         {open && (

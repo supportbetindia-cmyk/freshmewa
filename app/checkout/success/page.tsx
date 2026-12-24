@@ -3,7 +3,7 @@ import OrderConfirmation from "@/components/checkout/OrderConfirmation";
 import { getMyOrder } from "@/lib/db/orders";
 
 export const metadata: Metadata = {
-  title: "Order placed — Fresh Mewa",
+  title: "Thank you — Fresh Mewa",
   robots: { index: false },
 };
 

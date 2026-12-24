@@ -31,6 +31,15 @@
   --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+:root {
+  --offer-h: 3rem; /* offer bar under the navbar: two lines on phones, one from sm up */
+}
+@media (min-width: 40rem) {
+  :root {
+    --offer-h: 2.25rem;
+  }
+}
+
 html {
   scroll-behavior: smooth; /* anchor links glide (replaces Lenis); off for reduced-motion below */
   background: var(--color-cream);
@@ -142,7 +151,7 @@ body {
 .blog-content ol { list-style: decimal; padding-left: 1.4em; }
 .blog-content blockquote { border-left: 3px solid var(--color-gold-soft); padding-left: 1em; color: var(--color-ink-muted); font-style: italic; }
 .blog-content img { border-radius: 1rem; max-width: 100%; height: auto; }
-.blog-content :is(h2, h3) { scroll-margin-top: 7rem; }
+.blog-content :is(h2, h3) { scroll-margin-top: calc(7rem + var(--offer-h)); }
 @keyframes enter-rise { from { transform: translateY(var(--enter-y, 135%)); } }
 @keyframes enter-fade-up { from { opacity: 0; transform: translateY(var(--enter-y, 32px)) scale(var(--enter-scale, 1)); } }
 @keyframes enter-fade { from { opacity: 0; } }
@@ -164,7 +173,7 @@ body {
 @media (max-width: 640px) { .blog-content table { display: block; overflow-x: auto; } }
 
 /* Sections jumped to by #links stop below the fixed navbar (replaces Lenis's anchor offset). */
-[id] { scroll-margin-top: 5rem; }
+[id] { scroll-margin-top: calc(5rem + var(--offer-h)); }
 /* Keep the page still while the address dialog is open (replaces Lenis stop). */
 html:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
