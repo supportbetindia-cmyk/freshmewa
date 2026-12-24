@@ -40,9 +40,12 @@ export default function OfferBar() {
           className="absolute inset-0 flex flex-col items-center justify-center gap-x-3 whitespace-nowrap px-4 text-xs font-semibold leading-tight sm:flex-row sm:text-sm"
         >
           <span className="font-poster text-base font-normal tracking-[0.06em] text-gold-soft sm:text-lg">
-            {offer.price ? `${offer.title} - ${formatINR(offer.price)}` : offer.title}
+            {offer.price ? `${offer.title} at ${formatINR(offer.price)}` : offer.title}
           </span>
-          <span>{offer.detail}</span>
+          <span>
+            {offer.price && <span className="max-sm:hidden">– </span>}
+            {offer.detail}
+          </span>
         </m.p>
       </AnimatePresence>
     </section>
