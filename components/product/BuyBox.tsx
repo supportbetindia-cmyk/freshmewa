@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Minus, Package, Plus, Sprout, Truck } from "lucide-react";
-import { checkoutSettings, type Flavour, formatINR, packs, productDetails, routes, tones } from "@/lib/content";
+import { checkoutSettings, type Flavour, formatINR, offerDiscount, packs, productDetails, routes, tones } from "@/lib/content";
 import CartButtons from "../CartButtons";
 import { useStock } from "../stock/useStock";
 
@@ -11,14 +11,15 @@ export default function BuyBox({ flavour: f }: { flavour: Flavour }) {
   const [packId, setPackId] = useState(packs[0].id);
   const [qty, setQty] = useState(1);
   const pack = packs.find((p) => p.id === packId) ?? packs[0];
-  const off = Math.round((1 - pack.price / pack.mrp) * 100);
+  const price = pack.price * qty - offerDiscount([{ pack: pack.id, qty }], "online");
+  const off = Math.round((1 - price / (pack.mrp * qty)) * 100);
   const t = tones[f.tone];
   const { soldOut } = useStock();
 
   return (
     <div className="rounded-[1.75rem] border border-forest/10 bg-white/60 p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="font-poster text-5xl leading-none text-forest">{formatINR(pack.price * qty)}</span>
+        <span className="font-poster text-5xl leading-none text-forest">{formatINR(price)}</span>
         <span className="text-lg text-ink-muted line-through">{formatINR(pack.mrp * qty)}</span>
         {off > 0 && (
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-cream ${t.solid}`}>

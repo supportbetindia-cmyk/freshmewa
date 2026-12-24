@@ -8,7 +8,7 @@ import { Banknote, CreditCard, Lock, MapPin, ShoppingBag } from "lucide-react";
 import { account, useAccount, validateCheckout, type Address, type CheckoutForm as Form } from "@/lib/account";
 import { placeOrder, startOnlinePayment } from "@/app/checkout/actions";
 import { cart, countItems, useCart } from "@/lib/cart";
-import { checkoutSettings, flavours, formatINR, indianStates, packById, priceFor, routes, tones } from "@/lib/content";
+import { checkoutSettings, flavours, formatINR, indianStates, offerDiscount, packById, priceFor, routes, tones } from "@/lib/content";
 import { productImage } from "@/lib/product-images";
 import type { Order } from "@/lib/orders";
 
@@ -53,9 +53,11 @@ export default function CheckoutForm() {
   const items = lines.filter((l) => bySlug[l.slug]);
   const unitPrice = (l: (typeof items)[number]) => priceFor(packById(l.pack), method);
   const subtotal = items.reduce((s, l) => s + unitPrice(l) * l.qty, 0);
-  const savings = items.reduce((s, l) => s + (packById(l.pack).mrp - unitPrice(l)) * l.qty, 0);
+  const discount = offerDiscount(items, method);
+  const onlineOffer = offerDiscount(items, "online");
+  const savings = items.reduce((s, l) => s + (packById(l.pack).mrp - unitPrice(l)) * l.qty, 0) + discount;
   const delivery = checkoutSettings.deliveryFee;
-  const total = subtotal + delivery;
+  const total = subtotal - discount + delivery;
   const last = addresses[0];
 
   const fillAddress = (a: (typeof addresses)[number]) => {
@@ -318,7 +320,7 @@ export default function CheckoutForm() {
         </fieldset>
       </div>
 
-      <aside className="rounded-[1.75rem] border-2 border-forest bg-cream p-5 shadow-[6px_6px_0_0_var(--color-forest)] sm:p-6 lg:sticky lg:top-24">
+      <aside className="rounded-[1.75rem] border-2 border-forest bg-cream p-5 shadow-[6px_6px_0_0_var(--color-forest)] sm:p-6 lg:sticky lg:top-33">
         <h2 className="font-poster text-2xl text-forest">Order summary · {countItems(items)}</h2>
         <ul className="mt-3 divide-y divide-forest/10">
           {items.map((l) => {
@@ -346,10 +348,16 @@ export default function CheckoutForm() {
             <dt>Subtotal</dt>
             <dd className="tabular-nums">{formatINR(subtotal)}</dd>
           </div>
+          {discount > 0 && (
+            <div className="flex justify-between font-semibold text-pista">
+              <dt>{countItems(items)}-pack offer</dt>
+              <dd className="tabular-nums">−{formatINR(discount)}</dd>
+            </div>
+          )}
           {savings > 0 && (
             <div className="flex justify-between font-semibold text-pista">
-              <dt>You save on MRP</dt>
-              <dd className="tabular-nums">−{formatINR(savings)}</dd>
+              <dt>Total saved on MRP</dt>
+              <dd className="tabular-nums">{formatINR(savings)}</dd>
             </div>
           )}
           <div className="flex justify-between text-ink-muted">
@@ -361,6 +369,9 @@ export default function CheckoutForm() {
             <dd className="font-poster text-3xl tabular-nums">{formatINR(total)}</dd>
           </div>
         </dl>
+        {method === "cod" && onlineOffer > 0 && (
+          <p className="mt-3 text-sm font-semibold text-gold">The {countItems(items)}-pack offer is for online payment only.</p>
+        )}
         <button type="submit" disabled={placing} className="btn btn-primary mt-5 w-full disabled:opacity-60">
           {placing ? "Placing order…" : method === "online" ? `Pay ${formatINR(total)}` : `Place order · ${formatINR(total)}`}
         </button>

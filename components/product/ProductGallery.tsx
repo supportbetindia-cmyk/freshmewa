@@ -35,7 +35,7 @@ export default function ProductGallery({ flavour: f }: { flavour: Flavour }) {
   const wordSize = `${Math.min(34, 96 / (f.short.length * 0.39))}cqw`;
 
   return (
-    <div className="lg:sticky lg:top-24">
+    <div className="lg:sticky lg:top-33">
       <div className={`relative aspect-square overflow-hidden rounded-[2rem] @container ${t.soft}`}>
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(55%_55%_at_50%_50%,rgb(255_255_255/0.75),transparent_75%)]" />
         <span

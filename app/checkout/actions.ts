@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { giveBack, skuOf, takeStock } from "@/lib/db/inventory";
 import { orders } from "@/lib/db/schema";
 import type { CartLine } from "@/lib/cart";
-import { checkoutSettings, flavours, packs, priceFor } from "@/lib/content";
+import { checkoutSettings, flavours, offerDiscount, packs, priceFor } from "@/lib/content";
 import { razorpay, signatureMatches } from "@/lib/razorpay";
 import { MAX_QTY, newOrderId, validateCheckout, type CheckoutForm, type Order, type OrderItem } from "@/lib/orders";
 
@@ -67,9 +67,10 @@ function priceCart(lines: CartLine[], method: "cod" | "online"): Priced | { erro
     items.push({ slug: flavour.slug, pack: pack.id, qty: l.qty, name: flavour.name, packLabel: pack.label, price: priceFor(pack, method), mrp: pack.mrp });
   }
   const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
-  const savings = items.reduce((s, i) => s + (i.mrp - i.price) * i.qty, 0);
+  const discount = offerDiscount(items, method);
+  const savings = items.reduce((s, i) => s + (i.mrp - i.price) * i.qty, 0) + discount;
   const delivery = checkoutSettings.deliveryFee;
-  return { items, subtotal, savings, delivery, total: subtotal + delivery };
+  return { items, subtotal, savings, delivery, total: subtotal - discount + delivery };
 }
 
 

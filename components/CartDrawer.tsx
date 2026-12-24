@@ -5,7 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, m } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { cart, countItems, useCart } from "@/lib/cart";
-import { flavours, formatINR, packById, routes, tones } from "@/lib/content";
+import { flavours, formatINR, offerDiscount, packById, routes, tones } from "@/lib/content";
 import { ease } from "@/lib/motion";
 import { productImage } from "@/lib/product-images";
 
@@ -16,7 +16,8 @@ export default function CartDrawer() {
   const items = lines.filter((l) => bySlug[l.slug]);
   const count = countItems(items);
   const subtotal = items.reduce((sum, l) => sum + packById(l.pack).price * l.qty, 0);
-  const savings = items.reduce((sum, l) => sum + (packById(l.pack).mrp - packById(l.pack).price) * l.qty, 0);
+  const savings = items.reduce((sum, l) => sum + (packById(l.pack).mrp - packById(l.pack).price) * l.qty, 0) + offerDiscount(items, "online");
+  const discount = offerDiscount(items, "online");
 
   return (
     <AnimatePresence>
@@ -135,9 +136,15 @@ export default function CartDrawer() {
 
             {items.length > 0 && (
               <footer className="border-t border-forest/10 bg-cream-deep/60 px-5 py-4">
+                {discount > 0 && (
+                  <div className="mb-1 flex justify-between text-sm font-semibold text-pista">
+                    <span>{count}-pack offer (online payment)</span>
+                    <span className="tabular-nums">−{formatINR(discount)}</span>
+                  </div>
+                )}
                 <div className="flex items-baseline justify-between">
                   <span className="font-poster text-xl uppercase text-forest">Subtotal</span>
-                  <span className="font-poster text-2xl text-forest">{formatINR(subtotal)}</span>
+                  <span className="font-poster text-2xl text-forest">{formatINR(subtotal - discount)}</span>
                 </div>
                 {savings > 0 && <p className="text-sm font-semibold text-pista">You save {formatINR(savings)} on MRP</p>}
                 <p className="mt-1 text-xs leading-relaxed text-ink-muted">

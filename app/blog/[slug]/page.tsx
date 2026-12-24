@@ -80,7 +80,7 @@ export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
 
       <aside className="max-lg:hidden">
         {toc.length > 1 && (
-          <nav aria-label="On this page" className="sticky top-28">
+          <nav aria-label="On this page" className="sticky top-37">
             <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">On this page</p>
             <ul className="mt-3 space-y-2 border-l border-forest/15 text-sm">
               {toc.map((t) => (
@@ -121,7 +121,7 @@ export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
       </div>
 
       <aside className="mt-12 lg:mt-0">
-        <div className="rounded-[1.75rem] border border-forest/10 bg-white p-5 lg:sticky lg:top-28">
+        <div className="rounded-[1.75rem] border border-forest/10 bg-white p-5 lg:sticky lg:top-37">
           <p className="font-poster text-2xl text-forest">Our flavours</p>
           <ul className="mt-3 space-y-1">
             {flavours.map((f) => (

@@ -265,6 +265,26 @@ export const packs: Pack[] = [
   { id: "75g", label: "75 g", price: 239, mrp: 265, cod:265, },
 ];
 
+/**
+ * Offers shown in the bar under the navbar. An offer with a `price` is also what checkout charges for exactly
+ * `qty` packs (any mix of flavours) when paying online. Other quantities pay the normal price per pack.
+ */
+export const packOffers: { qty: number; price?: number; title: string; detail: string }[] = [
+  { qty: 3, price: 649, title: "Three Packaging", detail: "(10% Extra of Sale Price) - Total 20%" },
+  { qty: 2, price: 459, title: "Dual Packaging", detail: "(5% Extra of Sale Price) - Total 15%" },
+  { qty: 1, title: "Single", detail: "10% on MRP" },
+];
+const OFFER_PACK = "75g";
+
+/** Rupees the pack offer takes off a cart. Used by both the cart/checkout display and the server that charges. */
+export function offerDiscount(lines: { pack: string; qty: number }[], method: "cod" | "online") {
+  if (method !== "online" || lines.some((l) => l.pack !== OFFER_PACK)) return 0;
+  const count = lines.reduce((n, l) => n + l.qty, 0);
+  const offer = packOffers.find((o) => o.qty === count);
+  if (!offer?.price) return 0;
+  return Math.max(0, packById(OFFER_PACK).price * count - offer.price);
+}
+
 export const productDetails: Record<string, { ingredients: string; nutrition: [string, string][] }> = {
   pudina: {
     ingredients: "Makhana (fox nuts), edible vegetable oil, salt, dried mint, spices & condiments.",

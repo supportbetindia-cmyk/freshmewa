@@ -28,7 +28,7 @@ export default function Hero() {
     <section
       ref={ref}
       aria-label="Fresh Mewa roasted makhana"
-      className="relative overflow-hidden lg:h-svh lg:min-h-[680px] "
+      className="relative overflow-hidden lg:h-[calc(100svh-var(--offer-h))] lg:min-h-[680px]"
     >
       <m.div aria-hidden style={{ y: bgY }} className="enter-fade grain absolute inset-0 will-change-transform">
         <div className="absolute inset-0 bg-[radial-gradient(45%_45%_at_50%_70%,var(--color-gold-soft)_0%,transparent_75%)] opacity-55" />

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOrder } from "@/lib/db/orders";
 import { formatINR } from "@/lib/content";
-import { formatAddress } from "@/lib/orders";
+import { formatAddress, orderDiscount } from "@/lib/orders";
 import StatusForm from "./StatusForm";
 
 export default async function OrderDetails({ params }: PageProps<"/admin/orders/[id]">) {
@@ -41,6 +41,7 @@ export default async function OrderDetails({ params }: PageProps<"/admin/orders/
           </ul>
           <dl className="mt-3 space-y-1 border-t border-forest/10 pt-3 text-sm">
             <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{formatINR(order.subtotal)}</dd></div>
+            {orderDiscount(order) > 0 && <div className="flex justify-between"><dt>Pack offer</dt><dd className="tabular-nums">−{formatINR(orderDiscount(order))}</dd></div>}
             <div className="flex justify-between"><dt>Delivery</dt><dd className="tabular-nums">{order.delivery ? formatINR(order.delivery) : "Free"}</dd></div>
             <div className="flex justify-between text-base font-bold text-forest"><dt>Total to collect</dt><dd className="tabular-nums">{formatINR(order.total)}</dd></div>
           </dl>

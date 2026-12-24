@@ -36,6 +36,9 @@ export type Order = {
   address: Address;
 };
 
+/** Pack-offer discount on a saved order. `subtotal` is before the offer and `total` is after it. */
+export const orderDiscount = (o: Pick<Order, "subtotal" | "delivery" | "total">) => o.subtotal + o.delivery - o.total;
+
 export type CheckoutForm = Profile & Omit<Address, "id">;
 export type AddressForm = Required<Omit<Address, "id">>;
 
