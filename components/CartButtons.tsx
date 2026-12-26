@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { Check, ShoppingBag, Zap } from "lucide-react";
 import { cart } from "@/lib/cart";
-import { packById, packs } from "@/lib/content";
-import { trackPixel } from "@/lib/pixel";
+import { packs } from "@/lib/content";
+import { trackMeta } from "@/lib/pixel";
 import { useStock } from "./stock/useStock";
 
 export default function CartButtons({
@@ -33,7 +33,7 @@ export default function CartButtons({
 
   const addToCart = () => {
     cart.add(slug, pack, qty);
-    trackPixel("AddToCart", [{ slug, pack, qty }], packById(pack).price * qty);
+    trackMeta("AddToCart", [{ slug, pack, qty }]);
   };
 
   const size = large

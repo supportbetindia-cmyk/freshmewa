@@ -9,7 +9,7 @@ import { account, useAccount, validateCheckout, type Address, type CheckoutForm 
 import { placeOrder, startOnlinePayment } from "@/app/checkout/actions";
 import { cart, countItems, useCart } from "@/lib/cart";
 import { checkoutSettings, flavours, formatINR, indianStates, offerDiscount, packById, priceFor, routes, tones } from "@/lib/content";
-import { trackPixel } from "@/lib/pixel";
+import { trackMeta, trackPurchase } from "@/lib/pixel";
 import { productImage } from "@/lib/product-images";
 import type { Order } from "@/lib/orders";
 
@@ -65,8 +65,8 @@ export default function CheckoutForm() {
   useEffect(() => {
     if (checkoutTracked.current || !ready || items.length === 0) return;
     checkoutTracked.current = true;
-    trackPixel("InitiateCheckout", items, total);
-  }, [ready, items, total]);
+    trackMeta("InitiateCheckout", items);
+  }, [ready, items]);
 
   const fillAddress = (a: (typeof addresses)[number]) => {
     const f = formRef.current;
@@ -164,7 +164,7 @@ export default function CheckoutForm() {
   function finish(order: Order, email: string) {
     account.placeOrder(order, email);
     // Sent here, not on the thank-you page, so refreshing that page can't count the sale twice.
-    trackPixel("Purchase", order.items, order.total, order.id);
+    trackPurchase(order);
     cart.clear();
 
     if (checkoutSettings.orderWhatsApp) {

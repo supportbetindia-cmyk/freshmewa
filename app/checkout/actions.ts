@@ -7,6 +7,8 @@ import { giveBack, skuOf, takeStock } from "@/lib/db/inventory";
 import { orders } from "@/lib/db/schema";
 import type { CartLine } from "@/lib/cart";
 import { checkoutSettings, flavours, offerDiscount, packs, priceFor } from "@/lib/content";
+import { sendToMeta } from "@/lib/meta-capi";
+import { shoppingData } from "@/lib/meta-events";
 import { razorpay, signatureMatches } from "@/lib/razorpay";
 import { MAX_QTY, newOrderId, validateCheckout, type CheckoutForm, type Order, type OrderItem } from "@/lib/orders";
 
@@ -229,6 +231,9 @@ export async function placeOrder(form: CheckoutForm, lines: CartLine[], key: str
       return { ok: false, error: "Couldn't place your order. Please try again." };
     }
   }
+
+  // Only reached by a newly saved order, so retries never report the sale again.
+  await sendToMeta({ name: "Purchase", id: order.id, data: { ...shoppingData(items, total), order_id: order.id }, email: form.email.trim() || user.email, phone: order.phone });
 
   return { ok: true, order };
 }
