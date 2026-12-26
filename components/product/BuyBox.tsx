@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Minus, Package, Plus, Sprout, Truck } from "lucide-react";
 import { checkoutSettings, type Flavour, formatINR, offerDiscount, packs, productDetails, routes, tones } from "@/lib/content";
+import { trackPixel } from "@/lib/pixel";
 import CartButtons from "../CartButtons";
 import { useStock } from "../stock/useStock";
 
@@ -15,6 +16,10 @@ export default function BuyBox({ flavour: f }: { flavour: Flavour }) {
   const off = Math.round((1 - price / (pack.mrp * qty)) * 100);
   const t = tones[f.tone];
   const { soldOut } = useStock();
+
+  useEffect(() => {
+    trackPixel("ViewContent", [{ slug: f.slug, pack: packs[0].id, qty: 1 }], packs[0].price);
+  }, [f.slug]);
 
   return (
     <div className="rounded-[1.75rem] border border-forest/10 bg-white/60 p-5 sm:p-6">
