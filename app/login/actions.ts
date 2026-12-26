@@ -1,6 +1,7 @@
 "use server";
 
 import { auth } from "@/lib/auth/server";
+import { sendToMeta } from "@/lib/meta-capi";
 import { safeNext } from "@/lib/safe-next";
 import { isEmail } from "@/lib/orders";
 
@@ -88,6 +89,7 @@ async function run(
       if (bad) return bad;
       const { error } = await auth.emailOtp.verifyEmail({ email, otp });
       if (error) return { state: { step: "verify", email, error: "That code is wrong or has expired." } };
+      await sendToMeta({ name: "CompleteRegistration", id: crypto.randomUUID(), email });
       return { redirectTo: next };
     }
 

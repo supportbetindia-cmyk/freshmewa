@@ -8,6 +8,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/sections/Footer";
 import "./globals.css";
 import HideOnAdmin from "@/components/HideOnAdmin";
+import MetaPixel from "@/components/MetaPixel";
 import { siteUrl } from "@/lib/content";
 
 const fraunces = Fraunces({
@@ -114,31 +115,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());`}
         </Script>
-        {/* Meta Pixel. Kept off admin so staff visits don't count as shoppers. */}
-        <HideOnAdmin>
-          <Script id="meta-pixel" strategy="afterInteractive">
-            {`!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '2735792610197914');
-fbq('track', 'PageView');`}
-          </Script>
-          <noscript>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              height="1"
-              width="1"
-              style={{ display: "none" }}
-              src="https://www.facebook.com/tr?id=2735792610197914&ev=PageView&noscript=1"
-              alt=""
-            />
-          </noscript>
-        </HideOnAdmin>
+        <MetaPixel />
         <LazyMotion features={domAnimation} strict>
           <MotionConfig reducedMotion="user">
             <HideOnAdmin><Navbar /></HideOnAdmin>

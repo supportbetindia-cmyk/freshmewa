@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Minus, Package, Plus, Sprout, Truck } from "lucide-react";
 import { checkoutSettings, type Flavour, formatINR, offerDiscount, packs, productDetails, routes, tones } from "@/lib/content";
-import { trackPixel } from "@/lib/pixel";
+import { trackMeta } from "@/lib/pixel";
 import CartButtons from "../CartButtons";
 import { useStock } from "../stock/useStock";
 
@@ -18,7 +18,7 @@ export default function BuyBox({ flavour: f }: { flavour: Flavour }) {
   const { soldOut } = useStock();
 
   useEffect(() => {
-    trackPixel("ViewContent", [{ slug: f.slug, pack: packs[0].id, qty: 1 }], packs[0].price);
+    trackMeta("ViewContent", [{ slug: f.slug, pack: packs[0].id, qty: 1 }]);
   }, [f.slug]);
 
   return (
