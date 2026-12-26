@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { Check, ShoppingBag, Zap } from "lucide-react";
 import { cart } from "@/lib/cart";
-import { packs } from "@/lib/content";
+import { packById, packs } from "@/lib/content";
+import { trackPixel } from "@/lib/pixel";
 import { useStock } from "./stock/useStock";
 
 export default function CartButtons({
@@ -30,6 +31,11 @@ export default function CartButtons({
     return () => clearTimeout(t);
   }, [added]);
 
+  const addToCart = () => {
+    cart.add(slug, pack, qty);
+    trackPixel("AddToCart", [{ slug, pack, qty }], packById(pack).price * qty);
+  };
+
   const size = large
     ? "h-14 gap-2 px-3 text-[0.95rem] tracking-[0.04em] sm:px-5 sm:text-[1.05rem] sm:tracking-[0.08em]"
     : "h-12 gap-2 px-2.5 text-[0.9rem] tracking-[0.04em] sm:px-3 sm:text-[0.95rem] sm:tracking-[0.08em]";
@@ -40,7 +46,7 @@ export default function CartButtons({
         type="button"
         disabled={out}
         onClick={() => {
-          cart.add(slug, pack, qty);
+          addToCart();
           setAdded(true);
         }}
         aria-label={`Add ${name} to cart`}
@@ -66,7 +72,7 @@ export default function CartButtons({
         type="button"
         disabled={out}
         onClick={() => {
-          cart.add(slug, pack, qty);
+          addToCart();
           cart.open();
         }}
         aria-label={`Buy ${name} now`}
