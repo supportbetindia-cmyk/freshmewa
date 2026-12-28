@@ -5,6 +5,8 @@ export const routes = {
   shop: "/shop-dry-fruits",
   story: "/our-story-fresh-mewa",
   shipping: "/shipping-returns-policy",
+  privacy: "/privacy-policy",
+  terms: "/terms-and-conditions",
 } as const;
 export const productPath = (slug: string) => `/shop/${slug}-makhana`;
 
@@ -26,6 +28,14 @@ export const seo = {
   shipping: {
     title: "Shipping & Returns Policy | Fresh Mewa",
     description: "Know more about Fresh Mewa online order delivery, shipping costs, dispatch information, return guidelines and refund policies before placing an order.",
+  },
+  privacy: {
+    title: "Privacy Policy | Fresh Mewa",
+    description: "Read how Fresh Mewa collects, uses and protects your personal information when you browse and order roasted makhana online.",
+  },
+  terms: {
+    title: "Terms & Conditions | Fresh Mewa",
+    description: "Read the terms for using the Fresh Mewa website and ordering roasted makhana online: orders, pricing, payment, liability and contact details.",
   },
   products: {
     "peri-peri": {

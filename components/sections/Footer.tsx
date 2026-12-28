@@ -99,11 +99,18 @@ export default function Footer() {
               <li>
                 <Link href={routes.shipping} className="transition-colors hover:text-gold-soft">Shipping & Returns</Link>
               </li>
+              <li>
+                <Link href={routes.privacy} className="transition-colors hover:text-gold-soft">Privacy Policy</Link>
+              </li>
+              <li>
+                <Link href={routes.terms} className="transition-colors hover:text-gold-soft">Terms & Conditions</Link>
+              </li>
             </ul>
           </nav>
         </div>
 
-        <div className="relative mx-auto mt-8 max-w-7xl px-5 sm:px-8">
+        <div className="relative mx-auto mt-8 flex max-w-7xl flex-col gap-6 px-5 sm:flex-row sm:items-end sm:justify-between sm:px-8">
+          <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cream/50">Follow Fresh Mewa</p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {socialLinks.map((l) => {
@@ -124,6 +131,17 @@ export default function Footer() {
               );
             })}
           </ul>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="rounded-md bg-white px-2 py-1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/fssai-logo.png" alt="FSSAI" width={450} height={221} className="h-8 w-auto" loading="lazy" />
+            </span>
+            <p className="text-xs text-cream/70">
+              FSSAI Lic. No.
+              <span className="block font-semibold tracking-wide text-cream">23326006005109</span>
+            </p>
+          </div>
         </div>
 
         <div className="relative mx-auto mt-8 flex max-w-7xl flex-col gap-2 border-t border-cream/10 px-5 py-5 text-xs text-cream/50 sm:flex-row sm:justify-between sm:px-8">

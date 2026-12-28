@@ -84,6 +84,8 @@ Every page is a folder in `app/` (folder path = URL). Code that only runs on the
 | `shop/[slug]/page.tsx` | `/shop/pudina-makhana` … | Product page |
 | `our-story-fresh-mewa/` | `/our-story-fresh-mewa` | Brand story page |
 | `shipping-returns-policy/` | `/shipping-returns-policy` | Shipping & returns policy |
+| `privacy-policy/` | `/privacy-policy` | Privacy policy, linked from the footer |
+| `terms-and-conditions/` | `/terms-and-conditions` | Terms & conditions, linked from the footer |
 | `robots.ts`, `sitemap.ts` | `/robots.txt`, `/sitemap.xml` | Generated (sitemap includes published blog posts) |
 | `opengraph-image.jpg` | — | Picture shown when a page is shared (WhatsApp, Facebook…) |
 | `checkout/page.tsx` | `/checkout` | Checkout page |
