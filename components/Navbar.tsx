@@ -82,10 +82,10 @@ export default function Navbar() {
             <img src={logo.src} alt="Fresh Mewa" loading="eager" className="h-12 w-auto sm:h-16" />
           </Link>
 
-          <ul className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-1 lg:flex">
+          <ul className="hidden min-w-0 flex-1 items-center justify-center lg:flex xl:gap-1">
             {navLinks.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} onClick={(e) => goTo(e, l.href)} className="rounded-full px-3 py-2 text-sm font-semibold text-forest hover:bg-forest/5">
+                <Link href={l.href} onClick={(e) => goTo(e, l.href)} className="whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold text-forest hover:bg-forest/5 xl:px-3">
                   {l.label}
                 </Link>
               </li>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { COMBO_PACK, comboPath, formatINR, offerDiscount, type Combo } from "@/lib/content";
+import { COMBO_PACK, comboPath, formatINR, offerDiscount, tones, type Combo } from "@/lib/content";
 import { comboPhotos } from "@/lib/product-images";
 import CartButtons from "./CartButtons";
 import Reveal from "./ui/Reveal";
@@ -28,7 +28,14 @@ export default function ComboCard({ combo: c, index = 0, className = "" }: { com
         <p className="mt-1 font-display italic text-gold">{c.tagline}</p>
         <p className="mt-3 flex items-baseline gap-2">
           <span className="font-poster text-3xl leading-none text-forest">{formatINR(price)}</span>
-          {c.mrp > price && <span className="text-sm text-ink-muted line-through">{formatINR(c.mrp)}</span>}
+          {c.mrp > price && (
+            <>
+              <span className="text-sm text-ink-muted line-through">{formatINR(c.mrp)}</span>
+              <span className={`ml-auto self-center rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-cream ${tones[c.tone].solid}`}>
+                Save {Math.round((1 - price / c.mrp) * 100)}%
+              </span>
+            </>
+          )}
         </p>
         <div className="mt-auto pt-4">
           <CartButtons slug={c.slug} name={c.name} pack={COMBO_PACK} />
