@@ -1,5 +1,5 @@
 import type { CartLine } from "@/lib/cart";
-import { flavours, packs } from "@/lib/content";
+import { lineInfo } from "@/lib/content";
 import { sendToMeta } from "@/lib/meta-capi";
 import { browserEventData, browserEvents, type BrowserEvent } from "@/lib/meta-events";
 import { MAX_QTY } from "@/lib/orders";
@@ -32,8 +32,9 @@ function sameSite(req: Request) {
   }
 }
 
+// A product we sell (single flavour or combo) in a sensible quantity.
 const validLine = (l: CartLine | null) =>
-  flavours.some((f) => f.slug === l?.slug) && packs.some((p) => p.id === l?.pack) && Number.isInteger(l?.qty) && l!.qty >= 1 && l!.qty <= MAX_QTY;
+  typeof l?.slug === "string" && typeof l.pack === "string" && !!lineInfo(l.slug, l.pack) && Number.isInteger(l.qty) && l.qty >= 1 && l.qty <= MAX_QTY;
 
 /** Server copy of the browser pixel's events. Prices come from our catalogue, and Purchase is refused (placeOrder sends it). */
 export async function POST(req: Request) {

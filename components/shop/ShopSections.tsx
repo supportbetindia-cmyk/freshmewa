@@ -1,5 +1,6 @@
 import { Archive, ArrowRight, ArrowUpRight, ListChecks, Package, Sparkles, Truck } from "lucide-react";
-import { flavours, orderInfo, productPath, shopFlavours, tones } from "@/lib/content";
+import { combos, flavours, orderInfo, productPath, shopFlavours, tones } from "@/lib/content";
+import ComboCard from "../ComboCard";
 import FlavourCard from "../FlavourCard";
 import PouchTrio from "../PouchTrio";
 import Reveal from "../ui/Reveal";
@@ -93,6 +94,24 @@ export function Collection() {
               className="w-[86%] shrink-0 snap-center sm:w-auto"
             />
           ))}
+      </div>
+    </section>
+  );
+}
+
+export function Combos() {
+  return (
+    <section id="combos" className="scroll-mt-20 py-14 sm:py-16 lg:py-20">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <Reveal className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <h2 className="poster-h2 text-forest">Combo Packs</h2>
+          <p className="font-display text-xl italic text-gold">Can&apos;t pick one? Take two, or all three.</p>
+        </Reveal>
+      </div>
+      <div className="mx-auto mt-8 flex max-w-7xl snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-8 lg:grid-cols-4 lg:gap-5">
+        {combos.map((c, i) => (
+          <ComboCard key={c.slug} combo={c} index={i} className="w-[80%] shrink-0 snap-center sm:w-auto" />
+        ))}
       </div>
     </section>
   );

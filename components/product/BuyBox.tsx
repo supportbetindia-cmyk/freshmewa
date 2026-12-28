@@ -2,17 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Minus, Package, Plus, Sprout, Truck } from "lucide-react";
+import { Package, Sprout, Truck } from "lucide-react";
 import { checkoutSettings, type Flavour, formatINR, offerDiscount, packs, productDetails, routes, tones } from "@/lib/content";
 import { trackMeta } from "@/lib/pixel";
 import CartButtons from "../CartButtons";
+import QtyPicker from "./QtyPicker";
 import { useStock } from "../stock/useStock";
 
 export default function BuyBox({ flavour: f }: { flavour: Flavour }) {
   const [packId, setPackId] = useState(packs[0].id);
   const [qty, setQty] = useState(1);
   const pack = packs.find((p) => p.id === packId) ?? packs[0];
-  const price = pack.price * qty - offerDiscount([{ pack: pack.id, qty }], "online");
+  const price = pack.price * qty - offerDiscount([{ slug: f.slug, pack: pack.id, qty }], "online");
   const off = Math.round((1 - price / (pack.mrp * qty)) * 100);
   const t = tones[f.tone];
   const { soldOut } = useStock();
@@ -62,31 +63,7 @@ export default function BuyBox({ flavour: f }: { flavour: Flavour }) {
         </div>
       </fieldset>
 
-      <div className="mt-5 flex items-center gap-4">
-        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">Quantity</span>
-        <div className="flex items-center rounded-full border border-forest/15 bg-cream">
-          <button
-            type="button"
-            onClick={() => setQty((q) => Math.max(1, q - 1))}
-            disabled={qty <= 1}
-            aria-label="Decrease quantity"
-            className="grid size-10 place-items-center rounded-full text-forest hover:bg-forest/5 disabled:opacity-30"
-          >
-            <Minus className="size-4" />
-          </button>
-          <span className="w-10 text-center font-semibold tabular-nums text-forest" aria-live="polite">
-            {qty}
-          </span>
-          <button
-            type="button"
-            onClick={() => setQty((q) => Math.min(20, q + 1))}
-            aria-label="Increase quantity"
-            className="grid size-10 place-items-center rounded-full text-forest hover:bg-forest/5"
-          >
-            <Plus className="size-4" />
-          </button>
-        </div>
-      </div>
+      <QtyPicker qty={qty} onChange={setQty} />
 
       <dl className="mt-5 overflow-hidden rounded-2xl border border-forest/10 bg-cream/80 text-sm">
         <div className="grid grid-cols-2 divide-x divide-forest/10 border-b border-forest/10">

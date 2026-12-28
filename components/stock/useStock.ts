@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { lineInfo } from "@/lib/content";
 
 type Stock = Record<string, number>;
 
@@ -22,6 +23,8 @@ export function useStock() {
   }, []);
   return {
     stock,
-    soldOut: (slug: string, pack: string) => stock !== null && (stock[`${slug}:${pack}`] ?? 0) <= 0,
+    // A combo is sold out when any of its jars is.
+    soldOut: (slug: string, pack: string) =>
+      stock !== null && (lineInfo(slug, pack)?.jars ?? [{ slug, pack }]).some((j) => (stock[`${j.slug}:${j.pack}`] ?? 0) <= 0),
   };
 }

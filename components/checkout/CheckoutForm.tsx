@@ -8,12 +8,11 @@ import { Banknote, CreditCard, Lock, MapPin, ShoppingBag } from "lucide-react";
 import { account, useAccount, validateCheckout, type Address, type CheckoutForm as Form } from "@/lib/account";
 import { placeOrder, startOnlinePayment } from "@/app/checkout/actions";
 import { cart, countItems, useCart } from "@/lib/cart";
-import { checkoutSettings, flavours, formatINR, indianStates, offerDiscount, packById, priceFor, routes, tones } from "@/lib/content";
+import { checkoutSettings, formatINR, indianStates, jarCount, lineInfo, offerDiscount, priceFor, routes, tones } from "@/lib/content";
 import { trackMeta, trackPurchase } from "@/lib/pixel";
 import { productImage } from "@/lib/product-images";
 import type { Order } from "@/lib/orders";
 
-const bySlug = Object.fromEntries(flavours.map((f) => [f.slug, f]));
 const fields: (keyof Form)[] = ["name", "phone", "email", "line", "city", "state", "pincode"];
 
 const fullLine = (a: Address) =>
@@ -51,12 +50,17 @@ export default function CheckoutForm() {
   const attemptKey = useRef<string | null>(null);
   const [method, setMethod] = useState<"cod" | "online">("online");
 
-  const items = lines.filter((l) => bySlug[l.slug]);
-  const unitPrice = (l: (typeof items)[number]) => priceFor(packById(l.pack), method);
+  // Only lines we still sell (single flavours and combos), each with its name and prices.
+  const items = lines.flatMap((l) => {
+    const info = lineInfo(l.slug, l.pack);
+    return info ? [{ ...l, info }] : [];
+  });
+  const cartLines = items.map(({ slug, pack, qty }) => ({ slug, pack, qty })); // what the server prices; never our display prices
+  const unitPrice = (l: (typeof items)[number]) => priceFor(l.info, method);
   const subtotal = items.reduce((s, l) => s + unitPrice(l) * l.qty, 0);
   const discount = offerDiscount(items, method);
   const onlineOffer = offerDiscount(items, "online");
-  const savings = items.reduce((s, l) => s + (packById(l.pack).mrp - unitPrice(l)) * l.qty, 0) + discount;
+  const savings = items.reduce((s, l) => s + (l.info.mrp - unitPrice(l)) * l.qty, 0) + discount;
   const delivery = checkoutSettings.deliveryFee;
   const total = subtotal - discount + delivery;
   const last = addresses[0];
@@ -110,7 +114,7 @@ export default function CheckoutForm() {
     };
 
     if (method === "online") {
-      const start = await startOnlinePayment(form, items).catch(() => null);
+      const start = await startOnlinePayment(form, cartLines).catch(() => null);
       if (!start) return networkFail();
       if (!start.ok) return fail(start.error, start.errors);
 
@@ -130,7 +134,7 @@ export default function CheckoutForm() {
         prefill: { name: form.name, email: form.email, contact: form.phone },
         theme: { color: "#1e3418" },
         handler: async (r: RzpResponse) => {
-          const res = await placeOrder(form, items, key, {
+          const res = await placeOrder(form, cartLines, key, {
             method: "online",
             razorpayOrderId: r.razorpay_order_id,
             razorpayPaymentId: r.razorpay_payment_id,
@@ -155,7 +159,7 @@ export default function CheckoutForm() {
       return;
     }
 
-    const res = await placeOrder(form, items, key, { method: "cod" }).catch(() => null);  
+    const res = await placeOrder(form, cartLines, key, { method: "cod" }).catch(() => null);  
     if (!res) return networkFail();
     if (!res.ok) return fail(res.error, "errors" in res ? res.errors : undefined);
     finish(res.order, form.email);
@@ -334,21 +338,20 @@ export default function CheckoutForm() {
         <h2 className="font-poster text-2xl text-forest">Order summary · {countItems(items)}</h2>
         <ul className="mt-3 divide-y divide-forest/10">
           {items.map((l) => {
-            const f = bySlug[l.slug];
-            const p = packById(l.pack);
+            const f = l.info;
             return (
               <li key={`${l.slug}:${l.pack}`} className="flex items-center gap-3 py-3">
                 <span className={`relative grid size-14 shrink-0 place-items-center rounded-xl ${tones[f.tone].soft}`}>
-                  <Image src={productImage(f.slug)} alt="" sizes="2.5rem" className="h-12 w-9 object-contain" />
+                  <Image src={productImage(l.slug)} alt="" sizes={f.combo ? "3rem" : "2.5rem"} className={f.combo ? "size-12 object-contain" : "h-12 w-9 object-contain"} />
                   <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-forest text-[0.65rem] font-bold text-cream">
                     {l.qty}
                   </span>
                 </span>
                 <span className="flex-1 text-sm">
                   <span className="block font-semibold text-forest">{f.name}</span>
-                  <span className="text-ink-muted">{p.label}</span>
+                  <span className="text-ink-muted">{f.label}</span>
                 </span>
-                <span className="font-semibold tabular-nums text-forest">{formatINR(priceFor(p, method) * l.qty)}</span>
+                <span className="font-semibold tabular-nums text-forest">{formatINR(unitPrice(l) * l.qty)}</span>
               </li>
             );
           })}
@@ -360,7 +363,7 @@ export default function CheckoutForm() {
           </div>
           {discount > 0 && (
             <div className="flex justify-between font-semibold text-pista">
-              <dt>{countItems(items)}-pack offer</dt>
+              <dt>{jarCount(items)}-pack offer</dt>
               <dd className="tabular-nums">−{formatINR(discount)}</dd>
             </div>
           )}
@@ -380,7 +383,7 @@ export default function CheckoutForm() {
           </div>
         </dl>
         {method === "cod" && onlineOffer > 0 && (
-          <p className="mt-3 text-sm font-semibold text-gold">The {countItems(items)}-pack offer is for online payment only.</p>
+          <p className="mt-3 text-sm font-semibold text-gold">The {jarCount(items)}-pack offer is for online payment only.</p>
         )}
         <button type="submit" disabled={placing} className="btn btn-primary mt-5 w-full disabled:opacity-60">
           {placing ? "Placing order…" : method === "online" ? `Pay ${formatINR(total)}` : `Place order · ${formatINR(total)}`}

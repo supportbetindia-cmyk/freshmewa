@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { flavours, productPath, routes, siteUrl } from "@/lib/content";
+import { comboPath, combos, flavours, productPath, routes, siteUrl } from "@/lib/content";
 import { listPublishedCategories, listPublishedPosts } from "@/lib/db/posts";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = ["/", routes.shop, ...flavours.map((f) => productPath(f.slug)), routes.story, routes.shipping, "/blog"];
+  const pages = ["/", routes.shop, ...flavours.map((f) => productPath(f.slug)), ...combos.map((c) => comboPath(c.slug)), routes.story, routes.shipping, "/blog"];
   const posts = await listPublishedPosts().catch(() => []);
   const categories = await listPublishedCategories().catch(() => []);
   return [

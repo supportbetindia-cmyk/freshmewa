@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, gte, sql } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth/users";
-import { flavours, packs } from "@/lib/content";
+import { flavours, lineInfo, packs } from "@/lib/content";
 import { db } from ".";
 import { inventory } from "./schema";
 
@@ -11,6 +11,21 @@ export const skuOf = (slug: string, pack: string) => `${slug}:${pack}`;
 export const allSkus = () => flavours.flatMap((f) => packs.map((p) => skuOf(f.slug, p.id)));
 
 type Line = { sku: string; qty: number };
+
+/**
+ * The stock an order takes: each line's jars (a combo is one jar of each of its flavours), with the same sku added up.
+ * A line we no longer sell (an old order) falls back to its own sku.
+ */
+export function stockLinesFor(items: { slug: string; pack: string; qty: number }[]): Line[] {
+  const qty = new Map<string, number>();
+  for (const i of items) {
+    for (const j of lineInfo(i.slug, i.pack)?.jars ?? [{ slug: i.slug, pack: i.pack }]) {
+      const sku = skuOf(j.slug, j.pack);
+      qty.set(sku, (qty.get(sku) ?? 0) + i.qty);
+    }
+  }
+  return [...qty].map(([sku, n]) => ({ sku, qty: n }));
+}
 
 /** Public, for the storefront: sku → packs left. */
 export async function getStock() {

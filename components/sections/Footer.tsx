@@ -1,6 +1,7 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { navLinks, routes } from "@/lib/content";
+import { navLinks, routes, socialLinks } from "@/lib/content";
+import { FaFacebookF, FaInstagram, FaLinkedinIn, FaPinterestP, FaQuora, FaReddit, FaXTwitter, FaYoutube } from "react-icons/fa6";
 import { Ornament } from "../ui/Ornaments";
 import m1 from "@/public/images/hero/makhana-1.webp";
 import m3 from "@/public/images/hero/makhana-3.webp";
@@ -16,6 +17,18 @@ const pieces: { src: StaticImageData; x: number; y: number; size: string; rotate
   { src: m3, x: 72, y: 63, size: "w-10 sm:w-14", rotate: 22 },
   { src: m5, x: 90, y: 32, size: "w-9 sm:w-12", rotate: -10, desktopOnly: true },
 ];
+
+/** Icon per social profile in socialLinks (lib/content.ts), by label. */
+const socialIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+  Instagram: FaInstagram,
+  Facebook: FaFacebookF,
+  YouTube: FaYoutube,
+  Pinterest: FaPinterestP,
+  LinkedIn: FaLinkedinIn,
+  X: FaXTwitter,
+  Reddit: FaReddit,
+  Quora: FaQuora,
+};
 
 export default function Footer() {
   return (
@@ -86,14 +99,34 @@ export default function Footer() {
               <li>
                 <Link href={routes.shipping} className="transition-colors hover:text-gold-soft">Shipping & Returns</Link>
               </li>
-              <li>
-                <a href="https://www.instagram.com/fresh.mewa" target="_blank" rel="noopener" className="transition-colors hover:text-gold-soft">Instagram</a>
-              </li>
             </ul>
           </nav>
         </div>
 
-        <div className="relative mx-auto mt-10 flex max-w-7xl flex-col gap-2 border-t border-cream/10 px-5 py-5 text-xs text-cream/50 sm:flex-row sm:justify-between sm:px-8">
+        <div className="relative mx-auto mt-8 max-w-7xl px-5 sm:px-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cream/50">Follow Fresh Mewa</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {socialLinks.map((l) => {
+              const Icon = socialIcons[l.label];
+              return (
+                <li key={l.label}>
+                  <a
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Fresh Mewa on ${l.label} (opens in a new tab)`}
+                    title={l.label}
+                    className="grid size-10 place-items-center rounded-full border border-cream/20 text-cream/80 transition-colors hover:border-gold-soft hover:bg-gold-soft hover:text-forest-deep focus-visible:outline-2 focus-visible:outline-gold"
+                  >
+                    {Icon ? <Icon className="size-4" /> : <span className="text-xs">{l.label}</span>}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div className="relative mx-auto mt-8 flex max-w-7xl flex-col gap-2 border-t border-cream/10 px-5 py-5 text-xs text-cream/50 sm:flex-row sm:justify-between sm:px-8">
           <p>© {new Date().getFullYear()} Fresh Mewa. All rights reserved. </p>
           <a href="https://www.digivanta.co/">Design By Digivanta</a>
         </div>

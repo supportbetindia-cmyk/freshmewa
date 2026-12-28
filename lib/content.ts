@@ -62,6 +62,18 @@ export const navLinks = [
   { label: "FAQs", href: "/#faq" },
 ]
 
+/** Fresh Mewa's social profiles: shown in the footer and listed as `sameAs` for Google. */
+export const socialLinks = [
+  { label: "Instagram", href: "https://www.instagram.com/fresh.mewa" },
+  { label: "Facebook", href: "https://www.facebook.com/freshmewaofficial/" },
+  { label: "YouTube", href: "https://www.youtube.com/@Fresh_Mewa" },
+  { label: "Pinterest", href: "https://in.pinterest.com/freshmewa/" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/fresh-mewa/" },
+  { label: "X", href: "https://x.com/Fresh_mewa" },
+  { label: "Reddit", href: "https://www.reddit.com/u/Fresh-Mewa/s/4JoasdGo2d" },
+  { label: "Quora", href: "https://www.quora.com/profile/Fresh-Mewa" },
+];
+
 export const formatDate = (d: Date) => d.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "long" });
 export type Flavour = {
   slug: string;
@@ -277,13 +289,23 @@ export const packOffers: { qty: number; price?: number; title: string; detail: s
 const OFFER_PACK = "75g";
 
 /** Rupees the pack offer takes off a cart. Used by both the cart/checkout display and the server that charges. */
-export function offerDiscount(lines: { pack: string; qty: number }[], method: "cod" | "online") {
-  if (method !== "online" || lines.some((l) => l.pack !== OFFER_PACK)) return 0;
-  const count = lines.reduce((n, l) => n + l.qty, 0);
+export function offerDiscount(lines: { slug: string; pack: string; qty: number }[], method: "cod" | "online") {
+  if (method !== "online") return 0;
+  // Counts jars, so a 2-jar combo gets the 2-pack price and a combo plus a single gets the 3-pack price.
+  let count = 0;
+  for (const l of lines) {
+    const jars = lineInfo(l.slug, l.pack)?.jars;
+    if (!jars || jars.some((j) => j.pack !== OFFER_PACK)) return 0;
+    count += jars.length * l.qty;
+  }
   const offer = packOffers.find((o) => o.qty === count);
   if (!offer?.price) return 0;
   return Math.max(0, packById(OFFER_PACK).price * count - offer.price);
 }
+
+/** Jars in a cart (a combo counts as its jars), for the "3-pack offer" label. */
+export const jarCount = (lines: { slug: string; pack: string; qty: number }[]) =>
+  lines.reduce((n, l) => n + (lineInfo(l.slug, l.pack)?.jars?.length ?? 1) * l.qty, 0);
 
 export const productDetails: Record<string, { ingredients: string; nutrition: [string, string][] }> = {
   pudina: {
@@ -322,8 +344,89 @@ export const productDetails: Record<string, { ingredients: string; nutrition: [s
 };
 
 export const packById = (id: string) => packs.find((p) => p.id === id) ?? packs[0];
-/** Cash on Delivery is charged the COD price (no online discount). Online payment gets the list price. */
-export const priceFor = (pack: Pack, method: "cod" | "online") => (method === "cod" ? pack.cod : pack.price);
+/** Cash on Delivery is charged the COD price (no online discount). Online payment gets the list price. Works for packs and combos. */
+export const priceFor = (item: { price: number; cod: number }, method: "cod" | "online") => (method === "cod" ? item.cod : item.price);
+
+/** A combo is one cart line that ships one jar of each flavour. Its page is /shop/combo/<slug>. */
+export type Combo = { slug: string; name: string; tagline: string; description: string; flavours: string[]; tone: Flavour["tone"]; price: number; mrp: number; cod: number };
+
+/** Cart lines for a combo use this instead of a pack id. */
+export const COMBO_PACK = "combo";
+export const comboPath = (slug: string) => `/shop/combo/${slug}`;
+
+// Combo price = the single jars added up. The pack offer (packOffers) then takes the combo discount off when paying online.
+const comboPrices = (flavourSlugs: string[]) => {
+  const jar = packs[0];
+  const n = flavourSlugs.length;
+  return { price: jar.price * n, mrp: jar.mrp * n, cod: jar.cod * n };
+};
+
+export const combos: Combo[] = [
+  {
+    slug: "trio-makhana-combo",
+    name: "Makhana Trio Combo",
+    tagline: "All three flavours. No deciding.",
+    description: "One jar each of Peri Peri, Pudina and Salt & Pepper roasted makhana, for when you can't pick just one.",
+    flavours: ["peri-peri", "pudina", "salt-pepper"],
+    tone: "pepper",
+    ...comboPrices(["peri-peri", "pudina", "salt-pepper"]),
+  },
+  {
+    slug: "salt-pepper-peri-peri-combo",
+    name: "Salt & Pepper + Peri Peri Combo",
+    tagline: "Classic, with a little kick.",
+    description: "One jar of Salt & Pepper and one jar of Peri Peri roasted makhana. A familiar classic beside something spicy.",
+    flavours: ["salt-pepper", "peri-peri"],
+    tone: "chilli",
+    ...comboPrices(["salt-pepper", "peri-peri"]),
+  },
+  {
+    slug: "peri-peri-pudina-combo",
+    name: "Peri Peri + Pudina Combo",
+    tagline: "Spicy and cool, side by side.",
+    description: "One jar of Peri Peri and one jar of Pudina roasted makhana. Bold heat and fresh mint in one order.",
+    flavours: ["peri-peri", "pudina"],
+    tone: "chilli",
+    ...comboPrices(["peri-peri", "pudina"]),
+  },
+  {
+    slug: "pudina-salt-pepper-combo",
+    name: "Pudina + Salt & Pepper Combo",
+    tagline: "Fresh mint meets the classic.",
+    description: "One jar of Pudina and one jar of Salt & Pepper roasted makhana. Two easy favourites for everyday snacking.",
+    flavours: ["pudina", "salt-pepper"],
+    tone: "mint",
+    ...comboPrices(["pudina", "salt-pepper"]),
+  },
+];
+
+export type LineInfo = {
+  name: string;
+  /** e.g. "75 g", or for a combo "Peri Peri + Pudina · 75 g each" (also printed on packing slips). */
+  label: string;
+  price: number;
+  mrp: number;
+  cod: number;
+  tone: Flavour["tone"];
+  combo: boolean;
+  /** The jars this line takes from stock. */
+  jars: { slug: string; pack: string }[];
+};
+
+/** Everything the cart, checkout and stock need about one cart line, single flavour or combo. undefined = not a product we sell. */
+export function lineInfo(slug: string, pack: string): LineInfo | undefined {
+  if (pack === COMBO_PACK) {
+    const c = combos.find((x) => x.slug === slug);
+    if (!c) return undefined;
+    const shorts = c.flavours.map((f) => flavours.find((x) => x.slug === f)?.short ?? f).join(" + ");
+    const jar = packs[0];
+    return { name: c.name, label: `${shorts} · ${jar.label} each`, price: c.price, mrp: c.mrp, cod: c.cod, tone: c.tone, combo: true, jars: c.flavours.map((f) => ({ slug: f, pack: jar.id })) };
+  }
+  const f = flavours.find((x) => x.slug === slug);
+  const p = packs.find((x) => x.id === pack);
+  if (!f || !p) return undefined;
+  return { name: f.name, label: p.label, price: p.price, mrp: p.mrp, cod: p.cod, tone: f.tone, combo: false, jars: [{ slug, pack }] };
+}
 export const formatINR = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 

@@ -9,7 +9,7 @@ import Footer from "@/components/sections/Footer";
 import "./globals.css";
 import HideOnAdmin from "@/components/HideOnAdmin";
 import MetaPixel from "@/components/MetaPixel";
-import { siteUrl } from "@/lib/content";
+import { siteUrl, socialLinks } from "@/lib/content";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -91,7 +91,7 @@ const organizationSchema = {
     "areaServed": "IN",
     "availableLanguage": ["en", "Hindi"],
   },
-  "sameAs": "https://www.instagram.com/fresh.mewa",
+  "sameAs": socialLinks.map((l) => l.href),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

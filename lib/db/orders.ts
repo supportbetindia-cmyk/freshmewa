@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth/users";
 import type { OrderStatus } from "@/lib/orders";
-import { giveBack, skuOf, takeStock } from "./inventory";
+import { giveBack, stockLinesFor, takeStock } from "./inventory";
 import { db } from ".";
 import { orders } from "./schema";
 import { requireUser } from "@/lib/auth/users";
@@ -45,7 +45,7 @@ export async function setOrderStatus(id: string, status: OrderStatus) {
     .where(eq(orders.id, id))
     .limit(1);
   if (!order) return undefined;
-  const lines = order.items.map((i) => ({ sku: skuOf(i.slug, i.pack), qty: i.qty }));
+  const lines = stockLinesFor(order.items);
 
   if (status === "cancelled" && order.stockTaken) {
     await giveBack(lines);

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Marquee from "@/components/sections/Marquee";
 import Faq from "@/components/sections/Faq";
 import FinalCta from "@/components/sections/FinalCta";
-import { BeforeYouOrder, Collection, FlavourGuide, ShopHero, ShopIntro } from "@/components/shop/ShopSections";
+import { BeforeYouOrder, Collection, Combos, FlavourGuide, ShopHero, ShopIntro } from "@/components/shop/ShopSections";
 import { pageMeta, routes, seo, shopFaqs } from "@/lib/content";
 
 export const metadata: Metadata = pageMeta(seo.shop, routes.shop);
@@ -14,6 +14,7 @@ export default function ShopPage() {
         <ShopHero />
         <Marquee />
         <Collection />
+        <Combos />
         <ShopIntro />
         <FlavourGuide />
         <BeforeYouOrder />

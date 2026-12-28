@@ -3,10 +3,10 @@
 import { and, eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth/users";
 import { db } from "@/lib/db";
-import { giveBack, skuOf, takeStock } from "@/lib/db/inventory";
+import { giveBack, stockLinesFor, takeStock } from "@/lib/db/inventory";
 import { orders } from "@/lib/db/schema";
 import type { CartLine } from "@/lib/cart";
-import { checkoutSettings, flavours, offerDiscount, packs, priceFor } from "@/lib/content";
+import { checkoutSettings, lineInfo, offerDiscount, priceFor } from "@/lib/content";
 import { sendToMeta } from "@/lib/meta-capi";
 import { shoppingData } from "@/lib/meta-events";
 import { razorpay, signatureMatches } from "@/lib/razorpay";
@@ -61,12 +61,11 @@ function priceCart(lines: CartLine[], method: "cod" | "online"): Priced | { erro
   if (!Array.isArray(lines) || lines.length === 0) return { error: "Your cart is empty." };
   const items: OrderItem[] = [];
   for (const l of lines) {
-    const flavour = flavours.find((f) => f.slug === l.slug);
-    const pack = packs.find((p) => p.id === l.pack);
-    if (!flavour || !pack || !Number.isInteger(l.qty) || l.qty < 1 || l.qty > MAX_QTY) {
+    const info = lineInfo(l.slug, l.pack); // single flavour or combo, priced from our list
+    if (!info || !Number.isInteger(l.qty) || l.qty < 1 || l.qty > MAX_QTY) {
       return { error: "Something in your cart isn't available. Please refresh and try again." };
     }
-    items.push({ slug: flavour.slug, pack: pack.id, qty: l.qty, name: flavour.name, packLabel: pack.label, price: priceFor(pack, method), mrp: pack.mrp });
+    items.push({ slug: l.slug, pack: l.pack, qty: l.qty, name: info.name, packLabel: info.label, price: priceFor(info, method), mrp: info.mrp });
   }
   const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
   const discount = offerDiscount(items, method);
@@ -190,11 +189,12 @@ export async function placeOrder(form: CheckoutForm, lines: CartLine[], key: str
     address: { id: crypto.randomUUID(), line: form.line.trim(), city: form.city.trim(), state: form.state, pincode: form.pincode.trim() },
   };
 
-  const stockLines = items.map((i) => ({ sku: skuOf(i.slug, i.pack), qty: i.qty }));
+  const stockLines = stockLinesFor(items); // a combo takes one jar of each of its flavours
   const short = await takeStock(stockLines);
   if (short) {
-    const item = items.find((i) => skuOf(i.slug, i.pack) === short)!;
-    const base = `Sorry, ${item.name} (${item.packLabel}) just sold out.`;
+    const [shortSlug, shortPack] = short.split(":");
+    const gone = lineInfo(shortSlug, shortPack);
+    const base = `Sorry, ${gone ? `${gone.name} (${gone.label})` : "an item in your cart"} just sold out.`;
     if (isOnline) return { ok: false, error: refundMessage(base, await refund(payment.razorpayPaymentId), payment.razorpayPaymentId) };
     return { ok: false, error: `${base} Please update your cart.` };
   }
