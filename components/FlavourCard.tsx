@@ -97,7 +97,18 @@ export default function FlavourCard({
         {(shop || showcase) && (
           <p className="mt-3 flex items-baseline gap-2 text-sm text-ink-muted">
             From <span className="font-poster text-2xl leading-none text-forest">{formatINR(packs[0].price)}</span>
-            {shop ? <span className="line-through">{formatINR(packs[0].mrp)}</span> : <span className="ml-auto text-xs">{packs[0].label} pack</span>}
+            {shop ? (
+              <>
+                <span className="line-through">{formatINR(packs[0].mrp)}</span>
+                {packs[0].mrp > packs[0].price && (
+                  <span className={`ml-auto self-center rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-cream ${t.solid}`}>
+                    Save {Math.round((1 - packs[0].price / packs[0].mrp) * 100)}%
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className="ml-auto text-xs">{packs[0].label} pack</span>
+            )}
           </p>
         )}
 

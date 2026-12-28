@@ -65,6 +65,7 @@ export const pageMeta = ({ keywords, ...s }: { title: string; description: strin
 
 export const navLinks = [
   { label: "Shop", href: routes.shop },
+  { label: "Combo Offers", href: `${routes.shop}#combos` },
   { label: "Flavours", href: "/#flavours" },
   { label: "Why Fresh Mewa", href: "/#why" },
   { label: "Our Story", href: routes.story },
@@ -292,8 +293,8 @@ export const packs: Pack[] = [
  * `qty` packs (any mix of flavours) when paying online. Other quantities pay the normal price per pack.
  */
 export const packOffers: { qty: number; price?: number; title: string; detail: string }[] = [
-  { qty: 3, price: 649, title: "🎉 Buy Any 3 Flavours", detail: "Get 20% OFF!" },
-  { qty: 2, price: 459, title: "🔥 Buy Any 2 Flavours", detail: "Get 15% OFF!" },
+  { qty: 3, price: 649, title: "🎉 Buy Any 3 Flavours", detail: "Get 18% OFF!" },
+  { qty: 2, price: 459, title: "🔥 Buy Any 2 Flavours", detail: "Get 13% OFF!" },
   { qty: 1, title: "✨ Get 10% OFF", detail: "on Every Single Flavour!" },
 ];
 const OFFER_PACK = "75g";
