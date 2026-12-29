@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Leaf, PackageCheck, Truck } from "lucide-react";
-import ComboCard from "@/components/ComboCard";
+import FlavourCard from "@/components/FlavourCard";
 import JsonLd from "@/components/JsonLd";
 import ComboBuyBox from "@/components/product/ComboBuyBox";
 import ComboGallery from "@/components/product/ComboGallery";
@@ -112,7 +112,17 @@ export default async function ComboPage({ params }: PageProps<"/shop/combo/[slug
           {combos
             .filter((x) => x.slug !== c.slug)
             .map((x, i) => (
-              <ComboCard key={x.slug} combo={x} index={i} className="w-[80%] shrink-0 snap-center sm:w-auto" />
+              <FlavourCard
+                key={x.slug}
+                flavour={x}
+                index={i}
+                tagline={x.tagline}
+                description={x.description}
+                cta="View Combo"
+                href={comboPath(x.slug)}
+                shop
+                className="w-[86%] shrink-0 snap-center sm:w-auto"
+              />
             ))}
         </div>
       </section>

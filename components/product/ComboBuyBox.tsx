@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Package, Truck } from "lucide-react";
-import { checkoutSettings, COMBO_PACK, type Combo, formatINR, offerDiscount, packs, routes, tones } from "@/lib/content";
+import { checkoutSettings, COMBO_PACK, type Combo, formatINR, offerDiscount, offPercent, packs, routes, tones } from "@/lib/content";
 import { trackMeta } from "@/lib/pixel";
 import CartButtons from "../CartButtons";
 import QtyPicker from "./QtyPicker";
@@ -12,7 +12,7 @@ export default function ComboBuyBox({ combo: c }: { combo: Combo }) {
   const [qty, setQty] = useState(1);
   // Same as BuyBox: shows the online price, with the pack offer (a combo counts as its jars).
   const price = c.price * qty - offerDiscount([{ slug: c.slug, pack: COMBO_PACK, qty }], "online");
-  const off = Math.round((1 - price / (c.mrp * qty)) * 100);
+  const off = offPercent(price, c.mrp * qty);
   const t = tones[c.tone];
 
   useEffect(() => {

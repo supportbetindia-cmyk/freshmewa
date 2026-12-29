@@ -1,11 +1,10 @@
 import Image from "next/image";
-import type { Flavour } from "@/lib/content";
 import { productImage } from "@/lib/product-images";
 
 export default function MakhanaPouch({
   flavour, sizes, priority = false, className = "",
 }: {
-  flavour?: Flavour;
+  flavour?: { slug: string; name: string };
   sizes: string;
   priority?: boolean;
   className?: string;
@@ -14,7 +13,7 @@ export default function MakhanaPouch({
     <div className={`relative ${className}`}>
       <Image
         src={productImage(flavour?.slug)}
-        alt={`Fresh Mewa ${flavour?.name ?? "Salt & Pepper Makhana"} jar`}
+        alt={`Fresh Mewa ${flavour?.name ?? "Salt & Pepper Makhana"}${flavour && "flavours" in flavour ? "" : " jar"}`}
         sizes={sizes}
         quality={75}
         loading={priority ? "eager" : "lazy"}

@@ -293,11 +293,14 @@ export const packs: Pack[] = [
  * `qty` packs (any mix of flavours) when paying online. Other quantities pay the normal price per pack.
  */
 export const packOffers: { qty: number; price?: number; title: string; detail: string }[] = [
-  { qty: 3, price: 649, title: "🎉 Buy Any 3 Flavours", detail: "Get 18% OFF!" },
-  { qty: 2, price: 459, title: "🔥 Buy Any 2 Flavours", detail: "Get 13% OFF!" },
+  { qty: 3, price: 649, title: "🎉 Buy Any 3 Flavours", detail: "Get 19% OFF!" },
+  { qty: 2, price: 459, title: "🔥 Buy Any 2 Flavours", detail: "Get 14% OFF!" },
   { qty: 1, title: "✨ Get 10% OFF", detail: "on Every Single Flavour!" },
 ];
 const OFFER_PACK = "75g";
+
+/** "% off" shown on badges, rounded up (₹459 of ₹530 → 14%). Whole-number maths so an exact 10% stays 10. */
+export const offPercent = (price: number, mrp: number) => (mrp > price ? Math.ceil(((mrp - price) * 100) / mrp) : 0);
 
 /** Rupees the pack offer takes off a cart. Used by both the cart/checkout display and the server that charges. */
 export function offerDiscount(lines: { slug: string; pack: string; qty: number }[], method: "cod" | "online") {

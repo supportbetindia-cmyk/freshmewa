@@ -16,7 +16,7 @@ export default function ComboGallery({ photos, alt }: { photos: StaticImageData[
           alt={alt}
           priority={active === 0}
           sizes="(min-width: 1024px) 38rem, 100vw"
-          className="aspect-square w-full object-cover"
+          className="aspect-square w-full object-contain p-4 sm:p-6"
         />
       </div>
       {photos.length > 1 && (
@@ -30,7 +30,7 @@ export default function ComboGallery({ photos, alt }: { photos: StaticImageData[
               aria-pressed={active === i}
               className={`relative aspect-square overflow-hidden rounded-2xl ring-2 transition-shadow duration-300 ${active === i ? "ring-forest" : "ring-transparent hover:ring-forest/20"}`}
             >
-              <Image src={p} alt="" fill sizes="(min-width: 1024px) 9rem, 22vw" className="object-cover" />
+              <Image src={p} alt="" fill sizes="(min-width: 1024px) 9rem, 22vw" className="bg-white object-contain p-1.5" />
             </button>
           ))}
         </div>

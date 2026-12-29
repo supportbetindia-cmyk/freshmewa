@@ -3,7 +3,7 @@ import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Leaf, Sparkles } from "lucide-react";
 import makhana from "@/public/images/hero/makhana-1.webp";
 import makhanaTwo from "@/public/images/hero/makhana-3.webp";
-import { formatINR, packs, tones, type Flavour } from "@/lib/content";
+import { COMBO_PACK, formatINR, offerDiscount, offPercent, packs, tones, type Combo, type Flavour } from "@/lib/content";
 import CartButtons from "./CartButtons";
 import MakhanaPouch from "./MakhanaPouch";
 import Reveal from "./ui/Reveal";
@@ -19,7 +19,8 @@ export default function FlavourCard({
   showcase = false,
   className = "",
 }: {
-  flavour: Flavour;
+  /** A single flavour, or a combo (shown with the same card). */
+  flavour: Flavour | Combo;
   index: number;
   tagline: string;
   description: string;
@@ -30,7 +31,12 @@ export default function FlavourCard({
   className?: string;
 }) {
   const t = tones[f.tone];
-  const wordSize = `${Math.min(34, 96 / (f.short.length * 0.39))}cqw`;
+  const combo = "flavours" in f ? f : null;
+  const word = "flavours" in f ? "Combo" : f.short;
+  const wordSize = `${Math.min(34, 96 / (word.length * 0.39))}cqw`;
+  // Combos show their online offer price, like the combo page.
+  const price = combo ? combo.price - offerDiscount([{ slug: combo.slug, pack: COMBO_PACK, qty: 1 }], "online") : packs[0].price;
+  const mrp = combo ? combo.mrp : packs[0].mrp;
 
   return (
     <Reveal
@@ -45,7 +51,7 @@ export default function FlavourCard({
           style={{ fontSize: wordSize }}
           className={`absolute inset-x-0 ${showcase ? "top-[20%] opacity-25" : "top-[12%] opacity-[0.14]"} select-none whitespace-nowrap text-center font-poster uppercase leading-none transition-transform duration-700 ease-premium motion-safe:group-hover:scale-105 ${t.text}`}
         >
-          {f.short}
+          {word}
         </span>
 
         <div className="absolute inset-x-4 top-4 flex items-center justify-between">
@@ -54,7 +60,7 @@ export default function FlavourCard({
           </span>
           <span className="flex items-center gap-1.5 rounded-full bg-white/75 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-forest backdrop-blur-sm">
             <span className={`size-2 rounded-full ${t.solid}`} />
-            Roasted Makhana
+            {combo ? `Combo · ${combo.flavours.length} jars` : "Roasted Makhana"}
           </span>
         </div>
 
@@ -70,7 +76,7 @@ export default function FlavourCard({
         )}
 
         <div aria-hidden className="absolute bottom-[5%] left-1/2 h-[7%] w-[38%] -translate-x-1/2 rounded-[50%] bg-forest/25 blur-md transition-transform duration-700 ease-premium group-hover:scale-x-90" />
-        <div className={`absolute bottom-[7%] left-1/2 -translate-x-1/2 ${showcase ? "w-[43%]" : "w-[38%]"}`}>
+        <div className={`absolute bottom-[7%] left-1/2 -translate-x-1/2 ${combo ? (combo.flavours.length > 2 ? "w-[84%]" : "w-[56%]") : showcase ? "w-[43%]" : "w-[38%]"}`}>
           <MakhanaPouch
             flavour={f}
             sizes={showcase ? "(min-width: 1280px) 170px, (min-width: 1024px) 14vw, 40vw" : "(min-width: 1024px) 12vw, 40vw"}
@@ -96,13 +102,13 @@ export default function FlavourCard({
         <p className="mt-2.5 flex-1 text-[0.95rem] leading-relaxed text-ink-muted">{description}</p>
         {(shop || showcase) && (
           <p className="mt-3 flex items-baseline gap-2 text-sm text-ink-muted">
-            From <span className="font-poster text-2xl leading-none text-forest">{formatINR(packs[0].price)}</span>
+            {!combo && "From "}<span className="font-poster text-2xl leading-none text-forest">{formatINR(price)}</span>
             {shop ? (
               <>
-                <span className="line-through">{formatINR(packs[0].mrp)}</span>
-                {packs[0].mrp > packs[0].price && (
+                <span className="line-through">{formatINR(mrp)}</span>
+                {mrp > price && (
                   <span className={`ml-auto self-center rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-cream ${t.solid}`}>
-                    Save {Math.round((1 - packs[0].price / packs[0].mrp) * 100)}%
+                    Save {offPercent(price, mrp)}%
                   </span>
                 )}
               </>
@@ -115,7 +121,7 @@ export default function FlavourCard({
         <div className="mt-5 border-t border-forest/10 pt-4">
           {shop ? (
             <>
-              <CartButtons slug={f.slug} name={f.name} />
+              <CartButtons slug={f.slug} name={f.name} pack={combo ? COMBO_PACK : undefined} />
               <Link
                 href={href}
                 className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-4 transition-colors hover:decoration-forest"
