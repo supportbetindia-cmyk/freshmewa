@@ -1,6 +1,5 @@
 import { Archive, ArrowRight, ArrowUpRight, ListChecks, Package, Sparkles, Truck } from "lucide-react";
-import { combos, flavours, orderInfo, productPath, shopFlavours, tones } from "@/lib/content";
-import ComboCard from "../ComboCard";
+import { comboPath, combos, flavours, orderInfo, productPath, shopFlavours, tones } from "@/lib/content";
 import FlavourCard from "../FlavourCard";
 import PouchTrio from "../PouchTrio";
 import Reveal from "../ui/Reveal";
@@ -108,9 +107,19 @@ export function Combos() {
           <p className="font-display text-xl italic text-gold">Can&apos;t pick one? Take two, or all three.</p>
         </Reveal>
       </div>
-      <div className="mx-auto mt-8 flex max-w-7xl snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-8 lg:grid-cols-4 lg:gap-5">
+      <div className="mx-auto mt-8 flex max-w-7xl snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-8 lg:gap-5 xl:grid-cols-4">
         {combos.map((c, i) => (
-          <ComboCard key={c.slug} combo={c} index={i} className="w-[80%] shrink-0 snap-center sm:w-auto" />
+          <FlavourCard
+              key={c.slug}
+              flavour={c}
+              index={i}
+              tagline={c.tagline}
+              description={c.description}
+              cta="View Combo"
+              href={comboPath(c.slug)}
+              shop
+              className="w-[86%] shrink-0 snap-center sm:w-auto"
+            />
         ))}
       </div>
     </section>

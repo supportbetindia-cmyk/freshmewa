@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Package, Sprout, Truck } from "lucide-react";
-import { checkoutSettings, type Flavour, formatINR, offerDiscount, packs, productDetails, routes, tones } from "@/lib/content";
+import { checkoutSettings, type Flavour, formatINR, offerDiscount, offPercent, packs, productDetails, routes, tones } from "@/lib/content";
 import { trackMeta } from "@/lib/pixel";
 import CartButtons from "../CartButtons";
 import QtyPicker from "./QtyPicker";
@@ -14,8 +14,13 @@ export default function BuyBox({ flavour: f }: { flavour: Flavour }) {
   const [qty, setQty] = useState(1);
   const pack = packs.find((p) => p.id === packId) ?? packs[0];
   const price = pack.price * qty - offerDiscount([{ slug: f.slug, pack: pack.id, qty }], "online");
-  const off = Math.round((1 - price / (pack.mrp * qty)) * 100);
+  const off = offPercent(price, pack.mrp * qty);
   const t = tones[f.tone];
+  const pairPrice = pack.price * 2 - offerDiscount([{ slug: f.slug, pack: pack.id, qty: 2 }], "online");
+  const tile = (on: boolean) =>
+    `cursor-pointer rounded-2xl border-2 px-3 py-2.5 text-center transition-colors duration-300 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold has-[:disabled]:cursor-not-allowed ${
+      on ? "border-forest bg-forest text-cream" : "border-forest/15 bg-cream text-forest hover:border-forest/40"
+    }`;
   const { soldOut } = useStock();
 
   useEffect(() => {
@@ -39,19 +44,17 @@ export default function BuyBox({ flavour: f }: { flavour: Flavour }) {
         <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">Pack size</legend>
         <div className="mt-2 grid grid-cols-3 gap-2">
           {packs.map((p) => (
-            <label
-              key={p.id}
-              className={`cursor-pointer rounded-2xl border-2 px-3 py-2.5 text-center transition-colors duration-300 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold ${
-                p.id === packId ? "border-forest bg-forest text-cream" : "border-forest/15 bg-cream text-forest hover:border-forest/40"
-              }`}
-            >
+            <label key={p.id} className={tile(p.id === packId && qty !== 2)}>
               <input
                 type="radio"
                 name="pack"
                 value={p.id}
-                checked={p.id === packId}
+                checked={p.id === packId && qty !== 2}
                 disabled={soldOut(f.slug, p.id)}
-                onChange={() => setPackId(p.id)}
+                onChange={() => {
+                  setPackId(p.id);
+                  setQty(1);
+                }}
                 className="sr-only"
               />
               <span className="block font-poster text-xl leading-none">{p.label}</span>
@@ -60,6 +63,14 @@ export default function BuyBox({ flavour: f }: { flavour: Flavour }) {
               </span>
             </label>
           ))}
+          {/* Pack of 2 = two jars of this flavour, so the 2-pack offer prices it. */}
+          <label className={tile(qty === 2)}>
+            <input type="radio" name="pack" value="pair" checked={qty === 2} disabled={soldOut(f.slug, packId)} onChange={() => setQty(2)} className="sr-only" />
+            <span className="block font-poster text-xl leading-none">Pack of 2</span>
+            <span className="mt-1 block text-xs font-semibold opacity-80">
+              {soldOut(f.slug, packId) ? "Sold out" : `2 × ${pack.label} · ${formatINR(pairPrice)}`}
+            </span>
+          </label>
         </div>
       </fieldset>
 
