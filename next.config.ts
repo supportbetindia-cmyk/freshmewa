@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/shop", destination: "/shop-dry-fruits", permanent: true },
+      { source: "/shop-dry-fruits", destination: "/shop", permanent: true },
       { source: "/shop/:slug(pudina|salt-pepper|peri-peri)", destination: "/shop/:slug-makhana", permanent: true },
       { source: "/our-story", destination: "/our-story-fresh-mewa", permanent: true },
       { source: "/shipping-returns", destination: "/shipping-returns-policy", permanent: true },

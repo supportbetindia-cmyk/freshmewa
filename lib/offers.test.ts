@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { COMBO_PACK, offerDiscount, offPercent, packById } from "./content.ts";
+import { COMBO_PACK, offerDiscount, offPercent, packById, packOffers } from "./content.ts";
 
 const line = (qty: number) => ({ slug: "pudina", pack: "75g", qty });
 const online = (...qtys: number[]) => qtys.reduce((s, q) => s + q * packById("75g").price, 0) - offerDiscount(qtys.map(line), "online");
@@ -26,9 +26,14 @@ assert.equal(offerDiscount([combo("trio-makhana-combo")], "cod"), 0, "combos: on
 
 console.log("offers: all checks passed");
 
-// "% off" badges round up, matching the offer bar (14% / 19%), but an exact percentage stays exact.
-assert.equal(offPercent(459, 530), 14, "pack of 2 badge");
-assert.equal(offPercent(649, 795), 19, "pack of 3 badge");
-assert.equal(offPercent(239, 265), 10, "single jar badge");
+// "% off" badges round to the nearest percent, and the offer bar must quote the same percentages.
+const { mrp } = packById("75g");
+assert.equal(offPercent(jar, mrp), 15, "single jar badge");
+for (const o of packOffers) {
+  const pct = offPercent(o.price ?? jar * o.qty, mrp * o.qty);
+  // "15% + 8% Extra" counts as 23%.
+  const quoted = [...`${o.title} ${o.detail}`.matchAll(/(\d+)%/g)].reduce((n, m) => n + Number(m[1]), 0);
+  assert.equal(quoted, pct, `offer bar for ${o.qty} should add up to ${pct}%`);
+}
 assert.equal(offPercent(90, 100), 10, "exact 10% stays 10");
 assert.equal(offPercent(100, 100), 0, "no discount");

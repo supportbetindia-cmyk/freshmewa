@@ -2,7 +2,7 @@
 export const siteUrl = "https://www.bestfreshmewa.com";
 
 export const routes = {
-  shop: "/shop-dry-fruits",
+  shop: "/shop",
   story: "/our-story-fresh-mewa",
   shipping: "/shipping-returns-policy",
   privacy: "/privacy-policy",
@@ -285,7 +285,7 @@ export const shopFaqs = [
 export type Pack = { id: string; label: string; price: number; mrp: number; cod:number };
 
 export const packs: Pack[] = [
-  { id: "75g", label: "75 g", price: 239, mrp: 265, cod:265, },
+  { id: "75g", label: "75 g", price: 239, mrp: 280, cod:265, },
 ];
 
 /**
@@ -293,14 +293,14 @@ export const packs: Pack[] = [
  * `qty` packs (any mix of flavours) when paying online. Other quantities pay the normal price per pack.
  */
 export const packOffers: { qty: number; price?: number; title: string; detail: string }[] = [
-  { qty: 3, price: 649, title: "🎉 Buy Any 3 Flavours", detail: "Get 19% OFF!" },
-  { qty: 2, price: 459, title: "🔥 Buy Any 2 Flavours", detail: "Get 14% OFF!" },
-  { qty: 1, title: "✨ Get 10% OFF", detail: "on Every Single Flavour!" },
+  { qty: 3, price: 649, title: "🎉 Buy Any 3 Flavours", detail: "Get 15% + 8% Extra OFF!" },
+  { qty: 2, price: 459, title: "🔥 Buy Any 2 Flavours", detail: "Get 15% + 3% Extra OFF!" },
+  { qty: 1, title: "✨ Get 15% OFF", detail: "on Every Single Flavour!" },
 ];
 const OFFER_PACK = "75g";
 
-/** "% off" shown on badges, rounded up (₹459 of ₹530 → 14%). Whole-number maths so an exact 10% stays 10. */
-export const offPercent = (price: number, mrp: number) => (mrp > price ? Math.ceil(((mrp - price) * 100) / mrp) : 0);
+/** "% off" shown on badges, to the nearest percent (₹239 of ₹280 → 15%). */
+export const offPercent = (price: number, mrp: number) => (mrp > price ? Math.round(((mrp - price) * 100) / mrp) : 0);
 
 /** Rupees the pack offer takes off a cart. Used by both the cart/checkout display and the server that charges. */
 export function offerDiscount(lines: { slug: string; pack: string; qty: number }[], method: "cod" | "online") {
@@ -318,6 +318,7 @@ export function offerDiscount(lines: { slug: string; pack: string; qty: number }
 }
 
 /** Jars in a cart (a combo counts as its jars), for the "3-pack offer" label. */
+
 export const jarCount = (lines: { slug: string; pack: string; qty: number }[]) =>
   lines.reduce((n, l) => n + (lineInfo(l.slug, l.pack)?.jars?.length ?? 1) * l.qty, 0);
 
