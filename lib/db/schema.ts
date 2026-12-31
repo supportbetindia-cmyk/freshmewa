@@ -71,3 +71,9 @@ export const inventory = pgTable("inventory", {
   quantity: integer().notNull().default(0),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Newsletter sign-ups from the footer form. */
+export const subscribers = pgTable("subscribers", {
+  email: text().primaryKey(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
